@@ -584,14 +584,15 @@ function parseSettlementWorkbook(workbook, locations = null) {
   const entries=[];
   workbook.SheetNames.forEach(name=>{
     const rows=XLSX.utils.sheet_to_json(workbook.Sheets[name],{header:1,defval:'',raw:true,blankrows:true,range:0});
-    let columns=null,headerRow=-1,noteColumn=-1;
+    let columns=null,headerRow=-1,noteColumn=-1,ownerColumn=-1;
     rows.forEach((cells,index)=>{
       const found={};
       Object.keys(aliases).forEach(k=>{found[k]=cells.findIndex(v=>aliases[k].includes(normalize(v)));});
-      if(Object.values(found).every(i=>i>=0)){columns=found;headerRow=index;noteColumn=cells.findIndex(v=>['비고','비고란','대조비고'].includes(normalize(v)));return;}
+      if(Object.values(found).every(i=>i>=0)){columns=found;headerRow=index;ownerColumn=cells.findIndex(v=>['담당자','현장담당자','현장담당자이름','의뢰담당자','의뢰담당자이름','담당자명','이름'].includes(normalize(v)));noteColumn=cells.findIndex(v=>['비고','비고란','대조비고'].includes(normalize(v)));return;}
       if(!columns || !cells.some(v=>v!==''))return;
       const entry={source:name+' '+(index+1)+'행'};
       Object.keys(aliases).forEach(k=>entry[k]=cells[columns[k]]??'');
+      if(ownerColumn>=0)entry.owner=cells[ownerColumn]??'';
       // 표 사이 제목·합계·서명은 정산 항목이 아니다. 수량/단가가 있는 미등록 행은 대조 오류로 남긴다.
       if(!entry.id && entry.qty === '' && entry.price === '')return;
       if(!entry.id && !entry.item)return;
@@ -623,11 +624,38 @@ function settlementCandidates(entry){
    (settlementItemAlias(row.item)||settlementCompareText(row.item))===item
  ).map(row=>({key,row})));
 }
+function gasSettlementCandidates(entry){
+ const owner=settlementCompareText(entry.owner),id=settlementCompareText(entry.id);
+ if(!owner||!id)return [];
+ return DATA.gas.filter(row=>
+   settlementCompareText(row.id)===id && settlementCompareText(row.owner)===owner &&
+   Number(row.qty)===settlementCompareNumber(entry.qty) &&
+   Number(row.price)===settlementCompareNumber(entry.price) && cartEligible(row)
+ ).map(row=>({key:"gas",row}));
+}
 function prepareSettlementAliases(entries) {
  return {requests:entries.map(entry=>{
-   const candidates=settlementCandidates(entry);
+   const gas=gasSettlementCandidates(entry);
+   const hasMaintenance=DATA.mt.some(row=>settlementCompareText(row.id)===settlementCompareText(entry.id));
+   const candidates=gas.length===1&&!hasMaintenance?gas:settlementCandidates(entry);
    return candidates.length===1?{...entry,item:candidates[0].row.item}:entry;
  })};
+}
+function resolveGasSettlementRows(results,entries){
+ const originals=new Map(entries.map(entry=>[entry.source,entry]));
+ const used=new Set(results.filter(x=>!x.errors?.length&&x.row).map(x=>settlementId(x.key,x.row.rowIndex)));
+ return results.map(result=>{
+  const entry=originals.get(result.entry?.source);
+  if(!entry||!settlementCompareText(entry.owner))return result;
+  const candidates=gasSettlementCandidates(entry);
+  if(candidates.length!==1||DATA.mt.some(row=>settlementCompareText(row.id)===settlementCompareText(entry.id)))return result;
+  const {key,row}=candidates[0],id=settlementId(key,row.rowIndex);
+  if(!result.errors?.length)return result;
+  const identityOnly=result.errors.every(error=>/동일 관리번호.*품목 중복|품목.*(불일치|찾|없|미등록)|일치.*(품목|수주).*(없|찾)/.test(error));
+  if(!identityOnly||used.has(id))return result;
+  used.add(id);
+  return {...result,key,row,snapshot:JSON.stringify(row),errors:[],manualSnapshotMatch:true};
+ });
 }
 function resolveSettlementDuplicates(results){
  const used=new Set(results.filter(x=>!x.errors?.length&&x.row).map(x=>settlementId(x.key,x.row.rowIndex)));
@@ -660,7 +688,7 @@ async function uploadSettlement(file) {
     const entries=parseSettlementWorkbook(XLSX.read(bytes,{type:'array'}),locations);
     const aliases=prepareSettlementAliases(entries);
     google.script.run.withSuccessHandler(results=>{
-      results=resolveSettlementDuplicates(results);
+      results=resolveSettlementDuplicates(resolveGasSettlementRows(results,entries));
       settlementExport={bytes,name:file.name,locations};
       settlementReport=results;settlementCart.clear();settlementBusy=false;
       results.filter(x=>!x.errors.length).forEach(x=>settlementCart.set(settlementId(x.key,x.row.rowIndex),{key:x.key,rowIndex:x.row.rowIndex,row:x.row,snapshot:x.snapshot,entry:x.manualSnapshotMatch?undefined:x.entry}));
