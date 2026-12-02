@@ -488,7 +488,7 @@ function addToSettlement(key, rowIndex) {
   if (!row || !cartEligible(row)) return showToast('납품완료·미정산 상태와 수량·단가·금액을 확인해 주세요');
   const checks = settlementReport.filter(x => x.key === key && x.row && x.row.rowIndex === rowIndex);
   if (checks.some(x => x.errors.length)) return showToast('업체 리스트 오류 건은 정산함에 담을 수 없습니다');
-  settlementCart.set(settlementId(key, rowIndex), {key, rowIndex, row: {...row}, snapshot: JSON.stringify(row), ...(checks[0] ? {entry: checks[0].entry, snapshot: checks[0].snapshot} : {})});
+  settlementCart.set(settlementId(key, rowIndex), {key, rowIndex, row: {...row}, snapshot: JSON.stringify(row), ...(checks[0] ? {entry: checks[0].manualSnapshotMatch?undefined:checks[0].entry, snapshot: checks[0].snapshot} : {})});
   refreshSettlementViews();
 }
 function removeFromSettlement(id) { if (!settlementBusy) { settlementCart.delete(id); refreshSettlementViews(); } }
@@ -608,22 +608,46 @@ function settlementItemAlias(value) {
   const name=String(value||"").normalize("NFKC").replace(/\s+/g,"").toLowerCase();
   return /^shaft교체작업(?:\(구형가이드\))?$/.test(name)?"shaft교체작업":null;
 }
+function settlementCompareText(value){
+ return String(value??"").normalize("NFKC").toLowerCase().replace(/\s+/g,"").trim();
+}
+function settlementCompareNumber(value){
+ if(value===""||value==null)return NaN;
+ return Number(String(value).replace(/[,\s₩원]/g,""));
+}
+function settlementCandidates(entry){
+ const id=settlementCompareText(entry.id);
+ const item=settlementItemAlias(entry.item)||settlementCompareText(entry.item);
+ return ["mt","gas"].flatMap(key=>DATA[key].filter(row=>
+   settlementCompareText(row.id)===id &&
+   (settlementItemAlias(row.item)||settlementCompareText(row.item))===item
+ ).map(row=>({key,row})));
+}
 function prepareSettlementAliases(entries) {
-  const blocked=new Map();
-  const requests=entries.map(entry=>{
-    const alias=settlementItemAlias(entry.item);
-    if(!alias)return entry;
-    const id=String(entry.id||"").normalize("NFKC").trim();
-    const candidates=["mt","gas"].flatMap(key=>DATA[key].filter(row=>
-      String(row.id||"").normalize("NFKC").trim()===id && settlementItemAlias(row.item)===alias
-    ).map(row=>({key,row})));
-    if(candidates.length>1){
-      blocked.set(entry.source,candidates);
-      return entry;
-    }
-    return candidates.length===1?{...entry,item:candidates[0].row.item}:entry;
-  });
-  return {requests,blocked};
+ return {requests:entries.map(entry=>{
+   const candidates=settlementCandidates(entry);
+   return candidates.length===1?{...entry,item:candidates[0].row.item}:entry;
+ })};
+}
+function resolveSettlementDuplicates(results){
+ const used=new Set(results.filter(x=>!x.errors?.length&&x.row).map(x=>settlementId(x.key,x.row.rowIndex)));
+ return results.map(result=>{
+   const errors=result.errors||[];
+   const duplicateOnly=errors.length&&errors.every(error=>/^동일 관리번호.*품목 중복.*수동 확인/.test(error));
+   if(!duplicateOnly)return result;
+   const entry=result.entry;
+   const candidates=settlementCandidates(entry).filter(({key,row})=>
+     !used.has(settlementId(key,row.rowIndex)) && cartEligible(row) &&
+     Number(row.qty)===settlementCompareNumber(entry.qty) &&
+     Number(row.price)===settlementCompareNumber(entry.price)
+   ).sort((a,b)=>String(a.row.doneDate||"").localeCompare(String(b.row.doneDate||""))||a.key.localeCompare(b.key)||a.row.rowIndex-b.row.rowIndex);
+   if(!candidates.length)return result;
+   const {key,row}=candidates[0];
+   used.add(settlementId(key,row.rowIndex));
+   // Equivalent item rows are allocated once, oldest delivery first.
+   // Server snapshot validation still applies when the user confirms settlement.
+   return {...result,key,row,snapshot:JSON.stringify(row),errors:[],manualSnapshotMatch:true};
+ });
 }
 async function uploadSettlement(file) {
   if(settlementBusy || !IS_OWNER)return;
@@ -636,15 +660,10 @@ async function uploadSettlement(file) {
     const entries=parseSettlementWorkbook(XLSX.read(bytes,{type:'array'}),locations);
     const aliases=prepareSettlementAliases(entries);
     google.script.run.withSuccessHandler(results=>{
-      results=results.map(result=>{
-        const candidates=aliases.blocked.get(result.entry?.source);
-        if(!candidates)return result;
-        const detail=candidates.map(({key,row})=>`${key==="mt"?"유지보수":"국소배기"} ${row.rowIndex}행 · 수량 ${row.qty} · 단가 ${row.price} · ${row.status||""} · ${row.billing==="완료"?"정산완료":"미정산"}`).join(" / ");
-        return {...result,errors:[...new Set([...(result.errors||[]),"같은 관리번호의 SHAFT 작업 후보가 "+candidates.length+"개입니다: "+detail])]};
-      });
+      results=resolveSettlementDuplicates(results);
       settlementExport={bytes,name:file.name,locations};
       settlementReport=results;settlementCart.clear();settlementBusy=false;
-      results.filter(x=>!x.errors.length).forEach(x=>settlementCart.set(settlementId(x.key,x.row.rowIndex),{key:x.key,rowIndex:x.row.rowIndex,row:x.row,snapshot:x.snapshot,entry:x.entry}));
+      results.filter(x=>!x.errors.length).forEach(x=>settlementCart.set(settlementId(x.key,x.row.rowIndex),{key:x.key,rowIndex:x.row.rowIndex,row:x.row,snapshot:x.snapshot,entry:x.manualSnapshotMatch?undefined:x.entry}));
       switchTab(results.find(x=>x.key)?.key || 'mt');refreshSettlementViews();
       showToast(`정상 ${settlementCart.size}건을 임시 담았습니다. 오류 건은 정산에서 제외됩니다.`);
     }).withFailureHandler(e=>{settlementBusy=false;refreshSettlementViews();showToast('오류: '+e.message);}).previewSettlement(aliases.requests,ADMIN_PW);
