@@ -666,6 +666,7 @@ function resolveSettlementDuplicates(results){
    const entry=result.entry;
    const candidates=settlementCandidates(entry).filter(({key,row})=>
      !used.has(settlementId(key,row.rowIndex)) && cartEligible(row) &&
+     (key!=="gas" || !settlementCompareText(entry.owner) || settlementCompareText(row.owner)===settlementCompareText(entry.owner)) &&
      Number(row.qty)===settlementCompareNumber(entry.qty) &&
      Number(row.price)===settlementCompareNumber(entry.price)
    ).sort((a,b)=>String(a.row.doneDate||"").localeCompare(String(b.row.doneDate||""))||a.key.localeCompare(b.key)||a.row.rowIndex-b.row.rowIndex);
