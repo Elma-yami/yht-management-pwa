@@ -493,13 +493,13 @@ function addToSettlement(key, rowIndex) {
 }
 function removeFromSettlement(id) { if (!settlementBusy) { settlementCart.delete(id); refreshSettlementViews(); } }
 function clearSettlement() { if (!settlementBusy) { settlementCart.clear(); refreshSettlementViews(); } }
-function resetSettlementReport() { if (!settlementBusy) { settlementReport = []; settlementCart.clear(); refreshSettlementViews(); } }
+function resetSettlementReport() { if (!settlementBusy) { settlementReport = []; settlementExport=null; settlementCart.clear(); refreshSettlementViews(); } }
 function settlementPanelHtml() {
   if (!IS_OWNER) return '';
   const items = [...settlementCart.entries()];
   const sum = items.reduce((n, [, x]) => n + Number(x.row.amount), 0);
   const errors = settlementReport.filter(x => x.errors.length);
-  return `<aside class="settlement-panel ${settlementPanelOpen?'is-open':''}" aria-label="이번 정산"><button type="button" class="settlement-toggle" aria-expanded="${settlementPanelOpen}" onclick="toggleSettlementPanel()"><span>이번 정산 ${items.length}건 · ${won(sum)}</span><span class="settlement-chevron">${settlementPanelOpen?'접기 ▾':'상세 ▴'}</span></button><div class="settlement-content"><header class="settle-heading"><h2>이번 정산</h2><span class="settle-count">${items.length}건</span></header><div class="settlement-items">${items.map(([id,x]) => `<div class="settlement-item"><div class="settle-item-head"><b>${esc(x.row.id)}</b><button class="settle-remove" aria-label="${esc(x.row.id)} 빼기" ${settlementBusy?'disabled':''} onclick="removeFromSettlement('${id}')">×</button></div><p class="settle-item-name">${esc(x.row.item)}</p><div class="settle-item-foot"><span>${esc(x.row.qty)}개</span><b>${won(x.row.amount)}</b></div></div>`).join('') || '<div class="settle-empty">선택된 수주가 없습니다<small>목록에서 수주를 선택해 담아주세요</small></div>'}</div><div class="settle-total"><span>합계</span><strong>${won(sum)}</strong></div><div class="settle-actions"><button class="btn-primary settle-confirm" ${!items.length||settlementBusy?'disabled':''} onclick="finalizeSettlement()">${settlementBusy?'처리 중…':'정산 확정하기'}<span aria-hidden="true">→</span></button><button class="settle-clear" ${settlementBusy||!items.length?'disabled':''} onclick="clearSettlement()">선택 비우기</button></div>${settlementReport.length ? `<details class="settlement-report" ${errors.length?'open':''}><summary>업체 대조 ${settlementReport.length}건 · 정상 ${settlementReport.length-errors.length}건 · 오류 ${errors.length}건</summary>${settlementReport.map(x=>`<div class="settlement-item ${x.errors.length?'settlement-error':''}"><b>${esc(x.entry.id)}</b> ${esc(x.entry.item)}<div>${esc(x.errors.join(' / ') || '정상')}</div><div>업체 ${esc(x.entry.qty)}개 × ${esc(x.entry.price)}원${x.row ? `<br>YHT ${esc(x.row.qty)}개 × ${esc(x.row.price)}원` : ''}</div><small>${esc(x.entry.source)}</small></div>`).join('')}<button onclick="resetSettlementReport()" ${settlementBusy?'disabled':''}>대조 종료 / 임시 선택 비우기</button></details>`:''}</div></aside>`;
+  return `<aside class="settlement-panel ${settlementPanelOpen?'is-open':''}" aria-label="이번 정산"><button type="button" class="settlement-toggle" aria-expanded="${settlementPanelOpen}" onclick="toggleSettlementPanel()"><span>이번 정산 ${items.length}건 · ${won(sum)}</span><span class="settlement-chevron">${settlementPanelOpen?'접기 ▾':'상세 ▴'}</span></button><div class="settlement-content"><header class="settle-heading"><h2>이번 정산</h2><span class="settle-count">${items.length}건</span></header><div class="settlement-items">${items.map(([id,x]) => `<div class="settlement-item"><div class="settle-item-head"><b>${esc(x.row.id)}</b><button class="settle-remove" aria-label="${esc(x.row.id)} 빼기" ${settlementBusy?'disabled':''} onclick="removeFromSettlement('${id}')">×</button></div><p class="settle-item-name">${esc(x.row.item)}</p><div class="settle-item-foot"><span>${esc(x.row.qty)}개</span><b>${won(x.row.amount)}</b></div></div>`).join('') || '<div class="settle-empty">선택된 수주가 없습니다<small>목록에서 수주를 선택해 담아주세요</small></div>'}</div><div class="settle-total"><span>합계</span><strong>${won(sum)}</strong></div><div class="settle-actions"><button class="btn-primary settle-confirm" ${!items.length||settlementBusy?'disabled':''} onclick="finalizeSettlement()">${settlementBusy?'처리 중…':'정산 확정하기'}<span aria-hidden="true">→</span></button><button class="settle-clear" ${settlementBusy||!items.length?'disabled':''} onclick="clearSettlement()">선택 비우기</button></div>${settlementReport.length ? `<details class="settlement-report" ${errors.length?'open':''}><summary>업체 대조 ${settlementReport.length}건 · 정상 ${settlementReport.length-errors.length}건 · 오류 ${errors.length}건</summary>${settlementReport.map(x=>`<div class="settlement-item ${x.errors.length?'settlement-error':''}"><b>${esc(x.entry.id)}</b> ${esc(x.entry.item)}<div>${esc(x.errors.join(' / ') || '정상')}</div><div>업체 ${esc(x.entry.qty)}개 × ${esc(x.entry.price)}원${x.row ? `<br>YHT ${esc(x.row.qty)}개 × ${esc(x.row.price)}원` : ''}</div><small>${esc(x.entry.source)}</small></div>`).join('')}<button type="button" onclick="downloadSettlementResults()" ${settlementBusy||!settlementExport?'disabled':''}>↓ 대조결과 엑셀 다운로드</button><button onclick="resetSettlementReport()" ${settlementBusy?'disabled':''}>대조 종료 / 임시 선택 비우기</button></details>`:''}</div></aside>`;
 }
 function finalizeSettlement() {
   if (settlementBusy || !IS_OWNER || !settlementCart.size) return;
@@ -524,17 +524,71 @@ function cancelSettlement(key) {
     renderStats(); refreshSettlementViews(); renderMonthly(); showToast(`${rows.length}건 정산을 취소했습니다`);
   }).withFailureHandler(e=>{settlementBusy=false;refreshSettlementViews();showToast('오류: '+e.message);}).commitSettlement(rows.map(row=>({key,rowIndex:row.rowIndex,snapshot:JSON.stringify(row)})),true,ADMIN_PW);
 }
-function parseSettlementWorkbook(workbook) {
+let settlementExport = null;
+const settlementCellText = cell => cell ? (cell.w ?? cell.v ?? "") : "";
+function settlementAnnotation(result) {
+  const errors=Array.isArray(result.errors)?result.errors:[];
+  const verdict=errors.length?"불일치: "+errors.join(" / "):"일치";
+  const actual=result.row;
+  return verdict+(actual?` | YHT 수량 ${actual.qty??""} · 단가 ${actual.price??""}`:"");
+}
+function buildSettlementExport(state,results) {
+  const workbook=XLSX.read(state.bytes.slice(0),{type:"array",cellStyles:true});
+  const locations=new Map(state.locations.map(loc=>[loc.source,loc]));
+  const used=new Set(), notes=new Map();
+  results.forEach(result=>{
+    const source=result.entry?.source,loc=locations.get(source);
+    if(!loc||used.has(source))throw new Error("대조 결과와 원본 엑셀 행을 연결하지 못했습니다. 다시 대조해 주세요.");
+    used.add(source);
+    const group=loc.sheetName+":"+loc.headerRow;
+    if(!notes.has(group)){
+      const sheet=workbook.Sheets[loc.sheetName];
+      const range=XLSX.utils.decode_range(sheet["!ref"]||"A1");
+      let column=loc.noteColumn;
+      if(column<0){
+        // Append after the entire used range to preserve original columns and notes.
+        column=range.e.c+1;
+        notes.set(group,{column,added:true});
+        XLSX.utils.sheet_add_aoa(sheet,[["대조 비고"]],{origin:{r:loc.headerRow,c:column}});
+        sheet["!cols"]=sheet["!cols"]||[];sheet["!cols"][column]={wch:60};
+      }else notes.set(group,{column,added:false});
+    }
+    const {column,added}=notes.get(group),sheet=workbook.Sheets[loc.sheetName];
+    const address=XLSX.utils.encode_cell({r:loc.row,c:column});
+    const before=added?"":settlementCellText(sheet[address]);
+    if(sheet[address]?.f)throw new Error("비고란에 수식이 있어 덮어쓸 수 없습니다. 원본 비고를 별도 열로 옮긴 뒤 다시 대조해 주세요.");
+    const text=(before!==""?String(before)+"\n":"")+settlementAnnotation(result);
+    XLSX.utils.sheet_add_aoa(sheet,[[text]],{origin:{r:loc.row,c:column}});
+  });
+  if(used.size!==state.locations.length)throw new Error("일부 행의 대조 결과가 없습니다. 다시 대조해 주세요.");
+  const errors=results.filter(x=>x.errors?.length).length;
+  const sheet=XLSX.utils.aoa_to_sheet([["업체 대조 건수",results.length],["일치",results.length-errors],["불일치",errors],[],["원본 위치","관리번호","품목","대조 결과","업체 수량","업체 단가","YHT 수량","YHT 단가"],
+    ...results.map(x=>[x.entry.source,x.entry.id,x.entry.item,settlementAnnotation(x),x.entry.qty,x.entry.price,x.row?.qty??"",x.row?.price??""])]);
+  sheet["!cols"]=[{wch:24},{wch:20},{wch:45},{wch:70},...Array.from({length:4},()=>({wch:16}))];
+  let title="YHT 대조결과",n=2;while(workbook.SheetNames.includes(title))title="YHT 대조결과 "+n++;
+  XLSX.utils.book_append_sheet(workbook,sheet,title);
+  return workbook;
+}
+function downloadSettlementResults() {
+  if(!IS_OWNER||settlementBusy||!settlementExport||!settlementReport.length)return;
+  try{
+    const workbook=buildSettlementExport(settlementExport,settlementReport);
+    const name=settlementExport.name.replace(/\.(xlsx|xls)$/i,"");
+    XLSX.writeFile(workbook,name+"_대조결과.xlsx");
+    showToast("원본 행에 일치·불일치와 사유를 기록한 엑셀을 저장했습니다");
+  }catch(e){showToast(e.message||"대조 결과 저장에 실패했습니다");}
+}
+function parseSettlementWorkbook(workbook, locations = null) {
   const aliases = {id:['관리번호','의뢰번호','의뢰no','의뢰번호no','as번호'], item:['품목','품목명','작업내용','조치내용','제품명','자재명','내용'],qty:['수량','정산수량'],price:['단가','정산단가','공급단가','자재비단가']};
   const normalize = v => String(v||'').normalize('NFKC').toLowerCase().replace(/[\s._\-()/]/g,'');
   const entries=[];
   workbook.SheetNames.forEach(name=>{
-    const rows=XLSX.utils.sheet_to_json(workbook.Sheets[name],{header:1,defval:'',raw:true});
-    let columns=null;
+    const rows=XLSX.utils.sheet_to_json(workbook.Sheets[name],{header:1,defval:'',raw:true,blankrows:true,range:0});
+    let columns=null,headerRow=-1,noteColumn=-1;
     rows.forEach((cells,index)=>{
       const found={};
       Object.keys(aliases).forEach(k=>{found[k]=cells.findIndex(v=>aliases[k].includes(normalize(v)));});
-      if(Object.values(found).every(i=>i>=0)){columns=found;return;}
+      if(Object.values(found).every(i=>i>=0)){columns=found;headerRow=index;noteColumn=cells.findIndex(v=>['비고','비고란','대조비고'].includes(normalize(v)));return;}
       if(!columns || !cells.some(v=>v!==''))return;
       const entry={source:name+' '+(index+1)+'행'};
       Object.keys(aliases).forEach(k=>entry[k]=cells[columns[k]]??'');
@@ -543,6 +597,7 @@ function parseSettlementWorkbook(workbook) {
       if(!entry.id && !entry.item)return;
       if(!entry.id && /합계|총계|소계/.test(String(entry.item)))return;
       entries.push(entry);
+      if(locations)locations.push({source:entry.source,sheetName:name,row:index,headerRow,noteColumn});
     });
   });
   if(!entries.length)throw new Error('관리번호(의뢰 NO)·품목·수량·단가 헤더가 있는 표를 찾지 못했습니다. 헤더를 확인해 주세요.');
@@ -556,8 +611,10 @@ async function uploadSettlement(file) {
   try {
     if(file.size>15*1024*1024)throw new Error('15MB 이하의 엑셀 파일을 올려 주세요.');
     await ensureXlsx();
-    const entries=parseSettlementWorkbook(XLSX.read(await file.arrayBuffer(),{type:'array'}));
+    const bytes=await file.arrayBuffer(),locations=[];
+    const entries=parseSettlementWorkbook(XLSX.read(bytes,{type:'array'}),locations);
     google.script.run.withSuccessHandler(results=>{
+      settlementExport={bytes,name:file.name,locations};
       settlementReport=results;settlementCart.clear();settlementBusy=false;
       results.filter(x=>!x.errors.length).forEach(x=>settlementCart.set(settlementId(x.key,x.row.rowIndex),{key:x.key,rowIndex:x.row.rowIndex,row:x.row,snapshot:x.snapshot,entry:x.entry}));
       switchTab(results.find(x=>x.key)?.key || 'mt');refreshSettlementViews();
