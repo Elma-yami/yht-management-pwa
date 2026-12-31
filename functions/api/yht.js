@@ -31,6 +31,13 @@ const DEFAULT_RECIPIENT = {
   bizItem: "반도체부품,자동화기계",
 };
 
+const DEFAULT_WORK_ORDER = {
+  manager: "방현기 팀장",
+  client: "예스히팅테크닉스",
+  dept: "기술2팀",
+  footerVersion: "Last update 2024-01-11 v.2",
+};
+
 function jsonResponse(payload, status = 200, extraHeaders = {}) {
   const headers = new Headers({
     "Content-Type": "application/json; charset=UTF-8",
@@ -491,6 +498,18 @@ function buildPriceLookup(priceItems) {
   };
 }
 
+async function fetchWorkOrderSettings(db) {
+  const row = await db
+    .prepare("SELECT value FROM app_settings WHERE key = 'work_order_settings'")
+    .first();
+  if (!row || !row.value) return { ...DEFAULT_WORK_ORDER };
+  try {
+    return { ...DEFAULT_WORK_ORDER, ...JSON.parse(row.value) };
+  } catch (_) {
+    return { ...DEFAULT_WORK_ORDER };
+  }
+}
+
 async function fetchStatementParties(db) {
   const row = await db
     .prepare("SELECT value FROM app_settings WHERE key = 'statement_parties'")
@@ -636,13 +655,17 @@ export async function handleYhtAction(action, args, env, reqCtx = {}) {
 
       const ledgers = await fetchAllLedgers(db);
       if (activeSession.role === "admin") {
-        const viewerCfg = await getViewerAuthConfig(db, env);
+        const [viewerCfg, workOrderSettings] = await Promise.all([
+          getViewerAuthConfig(db, env),
+          fetchWorkOrderSettings(db),
+        ]);
         return finish({
           authenticated: true,
           role: "admin",
           isOwner: true,
           canSeePrices: true,
           viewerEnabled: viewerCfg.enabled,
+          workOrderSettings,
           mt: ledgers.mt,
           gas: ledgers.gas,
           todayStr,
@@ -1226,6 +1249,27 @@ export async function handleYhtAction(action, args, env, reqCtx = {}) {
         supplyAmount,
         totalAmount: supplyAmount,
       });
+    }
+
+    case "saveWorkOrderSettings": {
+      const [payload, legacyPw] = safeArgs;
+      await requireAdmin(session, legacyPw, env);
+      const clean = {
+        manager: String(payload?.manager ?? DEFAULT_WORK_ORDER.manager).trim() || DEFAULT_WORK_ORDER.manager,
+        client: String(payload?.client ?? DEFAULT_WORK_ORDER.client).trim() || DEFAULT_WORK_ORDER.client,
+        dept: String(payload?.dept ?? DEFAULT_WORK_ORDER.dept).trim() || DEFAULT_WORK_ORDER.dept,
+        footerVersion: String(payload?.footerVersion ?? DEFAULT_WORK_ORDER.footerVersion).trim() || DEFAULT_WORK_ORDER.footerVersion,
+      };
+      await db
+        .prepare(
+          `INSERT INTO app_settings (key, value, updated_at)
+           VALUES ('work_order_settings', ?, datetime('now'))
+           ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')`
+        )
+        .bind(JSON.stringify(clean))
+        .run();
+      await writeAuditLog(db, "admin", "saveWorkOrderSettings", "settings", 1, `주문지시서 기본값 저장 (${clean.manager} / ${clean.dept})`);
+      return finish(clean);
     }
 
     case "getStatementSettings": {

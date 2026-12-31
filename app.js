@@ -42,6 +42,8 @@ let IS_OWNER = false;
 let CAN_SEE_PRICES = false;
 let USER_ROLE = null;
 let VIEWER_ENABLED = false;
+let WORK_ORDER_DEFAULTS = { manager: "방현기 팀장", client: "예스히팅테크닉스", dept: "기술2팀", footerVersion: "Last update 2024-01-11 v.2" };
+let currentWorkOrder = null;
 let TODAY = "";
 let ADMIN_PW = "";
 let actionBusy = false;
@@ -487,6 +489,7 @@ function loadData() {
     IS_OWNER = Boolean(res.isOwner);
     CAN_SEE_PRICES = Boolean(res.canSeePrices);
     VIEWER_ENABLED = Boolean(res.viewerEnabled);
+    if (res.workOrderSettings) WORK_ORDER_DEFAULTS = { ...WORK_ORDER_DEFAULTS, ...res.workOrderSettings };
     hideLoginGate();
     updateRoleBadge();
     updateSettingsAdminUI();
@@ -903,6 +906,7 @@ function renderTab(key, searchOnly = false) {
     <span class="selection-count" role="status">선택 ${selCount}건${hiddenSelected ? ` · 현재 목록 밖 ${hiddenSelected}건` : ""}</span>
     <button type="button" class="filter-btn" ${!selCount?"disabled":""} onclick="clearOrderSelection('${key}')">선택 해제</button>
     <button class="bulk-btn" style="background:var(--steel)" ${canPartial?"":"disabled"} onclick="partialSelectedOrder('${key}')">부분납품</button>
+    <button class="bulk-btn" style="background:var(--steel)" ${selCount&&!hiddenSelected?"":"disabled"} onclick="doSelectedWorkOrder('${key}')">주문지시서</button>
     <button class="bulk-btn" style="background:var(--steel)" ${doneSelected?"":"disabled"} onclick="doSelectedStatement('${key}')">거래명세서 작성</button>
     ${st.filterMode !== "settled" ? `<button class="bulk-btn" ${canComplete?"":"disabled"} onclick="doBulkComplete('${key}')">납품완료 처리</button>` : ""}
     <details class="layout-more"><summary>더보기</summary><div class="row">
@@ -1372,6 +1376,113 @@ async function downloadStatementXlsx() {
   }
 }
 
+function buildWorkOrderSnapshot() {
+  if (!currentWorkOrder) return null;
+  const key = currentWorkOrder.key || "mt";
+  const date = document.getElementById("wo_date").value || TODAY;
+  const subject = document.getElementById("wo_subject").value.trim() || (key === "mt" ? "유지보수" : "국소배기장치");
+  const due = document.getElementById("wo_due").value.trim() || "-";
+  const manager = document.getElementById("wo_manager").value.trim() || WORK_ORDER_DEFAULTS.manager;
+  const client = document.getElementById("wo_client").value.trim() || WORK_ORDER_DEFAULTS.client;
+  const dept = document.getElementById("wo_dept").value.trim() || WORK_ORDER_DEFAULTS.dept;
+  const extra = document.getElementById("wo_extra").value.trim();
+  const rows = currentWorkOrder.rows || [];
+  return { key, date, subject, due, manager, client, dept, extra, rows, footerVersion: WORK_ORDER_DEFAULTS.footerVersion || "Last update 2024-01-11 v.2" };
+}
+
+function renderWorkOrderSheet() {
+  const sheet = document.getElementById("workOrderSheet");
+  const wo = buildWorkOrderSnapshot();
+  if (!sheet || !wo) return;
+  const isGas = wo.key === "gas";
+  const tableHtml = isGas
+    ? `<table class="wo-table wo-table-gas"><colgroup><col style="width:12%"><col style="width:13%"><col style="width:8%"><col style="width:7%"><col style="width:8%"><col style="width:7%"><col style="width:10%"><col style="width:35%"></colgroup><thead><tr><th>자재발주</th><th>의뢰번호</th><th>VUD</th><th>라인</th><th>공정</th><th>수량</th><th>담당자</th><th>품목</th></tr></thead><tbody>${
+        wo.rows.map(r => `<tr><td class="wo-nowrap wo-date-col">${esc(r.orderDate || "")}</td><td class="wo-nowrap wo-id-col">${esc(r.id || "")}</td><td>${esc(r.vud || "")}</td><td>${esc(r.line || "")}</td><td>${esc(r.process || "")}</td><td><b>${Number(r.qty || 0).toLocaleString("ko-KR")}</b></td><td>${esc(r.owner || "")}</td><td class="wo-item">${esc(r.item || "")}</td></tr>`).join("")
+      }</tbody></table>`
+    : `<table class="wo-table"><colgroup><col style="width:11%"><col style="width:8%"><col style="width:6%"><col style="width:6%"><col style="width:9%"><col style="width:8%"><col style="width:27%"><col style="width:5%"><col style="width:9%"><col style="width:11%"></colgroup><thead><tr><th>의뢰번호</th><th>VUD</th><th>라인</th><th>공정</th><th>설비호기</th><th>제품S/N</th><th>품목</th><th>수량</th><th>의뢰<br>담당자</th><th>자재발주일</th></tr></thead><tbody>${
+        wo.rows.map(r => `<tr><td class="wo-nowrap">${esc(r.id || "")}</td><td>${esc(r.vud || "")}</td><td>${esc(r.line || "")}</td><td>${esc(r.process || "")}</td><td>${esc(r.eqp || "")}</td><td>${esc(r.sn || "")}</td><td class="wo-item">${esc(r.item || "")}</td><td>${Number(r.qty || 0).toLocaleString("ko-KR")}</td><td>${esc(r.owner || "")}</td><td class="wo-nowrap">${esc(r.orderDate || "")}</td></tr>`).join("")
+      }</tbody></table>`;
+
+  sheet.innerHTML =
+    `<div class="wo-title">주 문 지 시 서</div>`
+    + `<table class="wo-meta-table"><tbody>`
+    + `<tr><th>작성일</th><td>${esc(wo.date)}</td><th>담당자</th><td>${esc(wo.manager)}</td></tr>`
+    + `<tr><th>발주처</th><td>${esc(wo.client)}</td><th>접수 팀/부서</th><td>${esc(wo.dept)}</td></tr>`
+    + `<tr><th>건 명</th><td>${esc(wo.subject)}</td><th>납기 요청일</th><td>${esc(wo.due)}</td></tr>`
+    + `</tbody></table>`
+    + `<div class="wo-content-bar">내용</div>`
+    + `<div class="wo-body-box">`
+    + `<p class="wo-lead">하기와 같이 작업 바랍니다.</p>`
+    + `<p class="wo-intro">${esc(wo.client)} ${esc(wo.subject)} 하기와 같이 진행 부탁드립니다.</p>`
+    + (wo.extra ? `<p class="wo-extra">${esc(wo.extra)}</p>` : "")
+    + tableHtml
+    + `</div>`
+    + `<div class="wo-inquiry">* 문의 사항이 있으실 경우 연락 바랍니다.</div>`
+    + `<div class="wo-footer"><div></div><div class="wo-footer-logo"><img src="./icons/kst-logo.gif" alt="KST"></div><div class="wo-footer-ver">${esc(wo.footerVersion)}</div></div>`;
+}
+
+function openWorkOrderModal(key, rows) {
+  if (!rows || !rows.length) return showToast("주문지시서에 포함할 건이 없어요");
+  currentWorkOrder = { key, rows: rows.map(r => ({ ...r })) };
+  const dues = [...new Set(rows.map(r => String(r.dueDate || "").trim()).filter(Boolean))];
+  document.getElementById("wo_date").value = TODAY || new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul" }).format(new Date());
+  document.getElementById("wo_subject").value = key === "mt" ? "유지보수" : "국소배기장치";
+  document.getElementById("wo_due").value = dues.length === 1 ? dues[0] : "-";
+  document.getElementById("wo_manager").value = WORK_ORDER_DEFAULTS.manager || "방현기 팀장";
+  document.getElementById("wo_client").value = WORK_ORDER_DEFAULTS.client || "예스히팅테크닉스";
+  document.getElementById("wo_dept").value = WORK_ORDER_DEFAULTS.dept || "기술2팀";
+  document.getElementById("wo_extra").value = "";
+  renderWorkOrderSheet();
+  document.getElementById("workOrderModal").classList.add("open");
+}
+
+function closeWorkOrderModal() {
+  document.getElementById("workOrderModal").classList.remove("open");
+  document.body.classList.remove("printing-work-order");
+}
+
+function saveWorkOrderDefaults() {
+  if (!IS_OWNER) return;
+  const wo = buildWorkOrderSnapshot();
+  if (!wo) return;
+  google.script.run.withSuccessHandler((saved) => {
+    WORK_ORDER_DEFAULTS = { ...WORK_ORDER_DEFAULTS, ...saved };
+    renderWorkOrderSheet();
+    showToast("주문지시서 기본값을 저장했습니다");
+  }).withFailureHandler((e) => showToast("오류: " + e.message)).saveWorkOrderSettings({
+    manager: wo.manager,
+    client: wo.client,
+    dept: wo.dept,
+    footerVersion: wo.footerVersion,
+  }, "");
+}
+
+function printWorkOrder() {
+  renderWorkOrderSheet();
+  const wo = buildWorkOrderSnapshot();
+  const prevTitle = document.title;
+  if (wo) {
+    const yymmdd = String(wo.date || "").replace(/-/g, "").slice(2, 8);
+    document.title = `주문지시서) ${wo.client} ${wo.subject}${yymmdd ? " " + yymmdd : ""}`;
+  }
+  document.body.classList.add("printing-work-order");
+  const cleanup = () => {
+    document.body.classList.remove("printing-work-order");
+    document.title = prevTitle;
+    window.removeEventListener("afterprint", cleanup);
+  };
+  window.addEventListener("afterprint", cleanup);
+  window.print();
+}
+
+function doSelectedWorkOrder(key) {
+  const ids = [...selected[key]];
+  if (!ids.length) return showToast("주문지시서를 작성할 건을 선택해 주세요");
+  const rows = DATA[key].filter(r => ids.includes(r.rowIndex));
+  if (!rows.length) return showToast("선택한 건을 찾지 못했어요");
+  openWorkOrderModal(key, rows);
+}
+
 function doSelectedStatement(key) {
   const ids = [...selected[key]];
   if (!ids.length || !ids.every(id => DATA[key].some(r => r.rowIndex === id && r.status === "완료"))) {
@@ -1753,6 +1864,7 @@ function submitPasteModal() {
     const firstErr = analysis.errors[0];
     if (!confirm(`오류 ${analysis.errors.length}행(${firstErr.lineLabel}: ${firstErr.missing.join("/")})은 제외하고 유효한 ${rows.length}건만 등록할까요?`)) return;
   }
+  const autoOpen = Boolean(document.getElementById("pasteAutoWorkOrder")?.checked);
   const btn = document.getElementById("submitPasteBtn");
   actionBusy = true;
   if (btn) { btn.disabled = true; btn.textContent = "등록 중…"; }
@@ -1763,6 +1875,7 @@ function submitPasteModal() {
     closePasteModal();
     renderStats(); renderTab(key); renderMonthly();
     showToast(`${rows.length}건 등록했습니다`);
+    if (autoOpen) openWorkOrderModal(key, rows);
   }).withFailureHandler((e) => {
     actionBusy = false;
     if (btn) { btn.disabled = false; btn.textContent = "여러 건 바로 등록"; }
@@ -1959,6 +2072,8 @@ function openAddModal(defaultKey) {
   document.getElementById("f_status_field").style.display = "";
   document.getElementById("f_doneDate_field").style.display = "none";
   document.getElementById("pasteFromAddBtn").style.display = "";
+  const woWrap = document.getElementById("addAutoWorkOrderWrap");
+  if (woWrap) woWrap.style.display = "";
   document.getElementById("f_gubun").disabled = false;
   document.getElementById("f_gubun").value = defaultKey;
   ["f_id","f_vud","f_line","f_process","f_eqp","f_sn","f_item","f_price","f_dueDate","f_owner","f_note"].forEach(id => document.getElementById(id).value = "");
@@ -1980,6 +2095,8 @@ function openEditModal(key, rowIndex) {
   document.getElementById("f_gubun_field").style.display = "none";
   document.getElementById("f_status_field").style.display = "none";
   document.getElementById("pasteFromAddBtn").style.display = "none";
+  const woWrap = document.getElementById("addAutoWorkOrderWrap");
+  if (woWrap) woWrap.style.display = "none";
   document.getElementById("f_doneDate_field").style.display = row.status === "완료" ? "" : "none";
   document.getElementById("f_doneDate").value = row.doneDate || "";
   document.getElementById("f_id").value = row.id || "";
@@ -2027,6 +2144,8 @@ function submitAdd() {
     showToast("관리번호/품목/수량/수주일은 필수예요");
     return;
   }
+  const isNew = !editState;
+  const autoOpen = isNew && Boolean(document.getElementById("addAutoWorkOrder")?.checked);
   const btn = document.getElementById("submitAddBtn");
   const prevLabel = btn ? btn.textContent : "등록";
   actionBusy = true;
@@ -2038,6 +2157,7 @@ function submitAdd() {
     closeAddModal();
     renderStats(); renderTab(key); renderMonthly();
     showToast(msg);
+    if (autoOpen) openWorkOrderModal(key, [data]);
   };
   const fail = (e) => {
     actionBusy = false;
@@ -2066,6 +2186,12 @@ document.getElementById("closeStatementBtn").onclick = closeStatementModal;
 document.getElementById("saveSupplierBtn").onclick = saveStatementSupplier;
 document.getElementById("printStatementBtn").onclick = printStatement;
 document.getElementById("downloadStatementXlsxBtn").onclick = downloadStatementXlsx;
+document.getElementById("closeWorkOrderBtn").onclick = closeWorkOrderModal;
+document.getElementById("saveWorkOrderDefaultsBtn").onclick = saveWorkOrderDefaults;
+document.getElementById("printWorkOrderBtn").onclick = printWorkOrder;
+["wo_date","wo_subject","wo_due","wo_manager","wo_client","wo_dept","wo_extra"].forEach(id => {
+  document.getElementById(id).addEventListener("input", renderWorkOrderSheet);
+});
 ["st_issueDate","sup_company","sup_bizNo","sup_ceo","sup_address","sup_bizType","sup_bizItem","rec_company","rec_bizNo","rec_ceo","rec_address","rec_bizType","rec_bizItem"].forEach(id => {
   document.getElementById(id).addEventListener("input", renderStatementSheet);
 });

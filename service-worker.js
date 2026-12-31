@@ -1,6 +1,6 @@
-const CACHE_NAME = 'yht-pwa-shell-v44-hardened-roles-audit';
+const CACHE_NAME = 'yht-pwa-shell-v45-work-order-pdf';
 const NETWORK_FIRST_PATHS = new Set(['/', '/index.html', '/styles.css', '/app.js']);
-const APP_FILES = ['/', '/index.html', '/styles.css', '/app.js', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png'];
+const APP_FILES = ['/', '/index.html', '/styles.css', '/app.js', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png', '/icons/kst-logo.gif'];
 
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)));

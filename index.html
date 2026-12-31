@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-title" content="YHT 관리장부">
 <link rel="manifest" href="/manifest.json">
 <link rel="apple-touch-icon" href="/icons/icon-192.png">
-<link rel="stylesheet" href="./styles.css?v=44">
+<link rel="stylesheet" href="./styles.css?v=45">
 </head>
 <body>
 <div id="loginGate" class="login-gate">
@@ -133,10 +133,13 @@
       </div>
       <div class="form-field full"><label>비고</label><textarea id="f_note"></textarea></div>
     </div>
-    <div class="modal-actions">
-      <button class="btn-secondary" id="cancelAddBtn">취소</button>
-      <button class="btn-secondary" id="pasteFromAddBtn">📋 붙여넣기로 등록</button>
-      <button class="btn-primary" id="submitAddBtn">등록</button>
+    <div class="modal-actions" style="justify-content:space-between;align-items:center;flex-wrap:wrap">
+      <label class="wo-auto-check" id="addAutoWorkOrderWrap"><input type="checkbox" id="addAutoWorkOrder" checked> 등록 후 주문지시서 바로 열기</label>
+      <div style="display:flex;gap:8px;margin-left:auto">
+        <button class="btn-secondary" id="cancelAddBtn">취소</button>
+        <button class="btn-secondary" id="pasteFromAddBtn">📋 붙여넣기로 등록</button>
+        <button class="btn-primary" id="submitAddBtn">등록</button>
+      </div>
     </div>
   </div>
 </div>
@@ -170,10 +173,13 @@
     </div>
     <textarea id="pasteArea" placeholder="여기에 Ctrl+V" style="width:100%;min-height:150px;font-family:Consolas,monospace;font-size:12px;padding:8px;border:1px solid var(--line);border-radius:6px;box-sizing:border-box"></textarea>
     <div id="pastePreview" class="paste-preview" aria-live="polite"></div>
-    <div class="modal-actions">
-      <button class="btn-secondary" id="cancelPasteBtn">취소</button>
-      <button class="btn-secondary" id="convertPasteBtn">한 건을 입력칸으로 변환</button>
-      <button class="btn-primary" id="submitPasteBtn">여러 건 바로 등록</button>
+    <div class="modal-actions" style="justify-content:space-between;align-items:center;flex-wrap:wrap">
+      <label class="wo-auto-check"><input type="checkbox" id="pasteAutoWorkOrder" checked> 등록 후 주문지시서 바로 열기</label>
+      <div style="display:flex;gap:8px;margin-left:auto">
+        <button class="btn-secondary" id="cancelPasteBtn">취소</button>
+        <button class="btn-secondary" id="convertPasteBtn">한 건을 입력칸으로 변환</button>
+        <button class="btn-primary" id="submitPasteBtn">여러 건 바로 등록</button>
+      </div>
     </div>
   </div>
 </div>
@@ -226,7 +232,30 @@
 
 
 
-<script src="./app.js?v=44" defer></script>
+<div class="modal-overlay" id="workOrderModal" role="dialog" aria-modal="true" aria-label="주문지시서">
+  <div class="modal-box wo-modal-box">
+    <div class="modal-title no-print">📄 주문지시서</div>
+    <div class="wo-controls no-print">
+      <div><label for="wo_date">작성일</label><input type="date" id="wo_date"></div>
+      <div><label for="wo_subject">건 명</label><input type="text" id="wo_subject"></div>
+      <div><label for="wo_due">납기 요청일</label><input type="text" id="wo_due" placeholder="- 또는 YYYY-MM-DD"></div>
+      <div><label for="wo_manager">담당자</label><input type="text" id="wo_manager"></div>
+      <div><label for="wo_client">발주처</label><input type="text" id="wo_client"></div>
+      <div><label for="wo_dept">접수 팀/부서</label><input type="text" id="wo_dept"></div>
+      <div style="grid-column:1/-1"><label for="wo_extra">추가 안내문 (선택)</label><textarea id="wo_extra" rows="2" placeholder="필요 시 추가 안내 문구를 입력하세요 (예: 납품 대기 수량, 특이사항 등)"></textarea></div>
+    </div>
+    <div class="no-print" style="display:flex;justify-content:flex-end;margin-bottom:10px">
+      <button type="button" class="btn-secondary" id="saveWorkOrderDefaultsBtn" style="font-size:11.5px;padding:5px 10px">담당자·발주처·접수팀 기본값 저장</button>
+    </div>
+    <div id="workOrderSheet" class="wo-sheet"></div>
+    <div class="modal-actions no-print">
+      <button type="button" class="btn-secondary" id="closeWorkOrderBtn">닫기</button>
+      <button type="button" class="btn-primary" id="printWorkOrderBtn">🖨 인쇄 / PDF 저장</button>
+    </div>
+  </div>
+</div>
+
+<script src="./app.js?v=45" defer></script>
 </body>
 </html>
 
