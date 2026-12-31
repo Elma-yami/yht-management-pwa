@@ -1,4 +1,4 @@
-const CACHE_NAME = 'yht-pwa-shell-v41-multiline-paste-preview';
+const CACHE_NAME = 'yht-pwa-shell-v42-cloudflare-d1';
 const APP_FILES = ['/', '/index.html', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', event => {

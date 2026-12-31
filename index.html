@@ -326,6 +326,46 @@
 .paste-preview-item{word-break:keep-all;overflow-wrap:anywhere;min-width:130px}
 .paste-preview-meta{color:var(--sub);font-size:11px;margin-top:2px;overflow-wrap:anywhere}
 .paste-preview-more{padding:6px 8px;text-align:center;color:var(--sub);font-size:11px;background:#FAFAF7}
+.stmt-modal-box{max-width:860px}
+.stmt-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.stmt-controls label{display:block;font-size:11px;color:var(--sub);font-weight:600;margin-bottom:2px}
+.stmt-controls input{width:100%;padding:5px 8px;border:1px solid var(--line);border-radius:6px;font-size:12px;box-sizing:border-box}
+.stmt-supplier-edit{margin-bottom:10px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#FAFAF7}
+.stmt-supplier-edit summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--ink)}
+.stmt-supplier-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px;margin-top:8px}
+.stmt-supplier-grid label{display:block;font-size:11px;color:var(--sub);margin-bottom:2px;font-weight:600}
+.stmt-supplier-grid input{width:100%;padding:5px 8px;border:1px solid var(--line);border-radius:6px;font-size:12px;box-sizing:border-box;background:#fff}
+.stmt-sheet{border:1px solid #222;border-radius:4px;background:#fff;color:#111;padding:18px 20px;font-size:12px;line-height:1.45}
+.stmt-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:12px;gap:12px;flex-wrap:wrap}
+.stmt-head h3{margin:0;font-size:22px;letter-spacing:0.35em;font-weight:800}
+.stmt-head-meta{font-size:11.5px;text-align:right;color:#333}
+.stmt-parties{display:grid;grid-template-columns:1fr 1.15fr;gap:10px;margin-bottom:12px}
+.stmt-box{border:1px solid #444;padding:8px 10px}
+.stmt-box-title{font-size:11px;font-weight:700;color:#444;border-bottom:1px solid #ddd;padding-bottom:3px;margin-bottom:5px}
+.stmt-kv{display:grid;grid-template-columns:72px 1fr;gap:2px 6px;font-size:11.5px}
+.stmt-kv dt{color:#555;font-weight:600}.stmt-kv dd{margin:0;overflow-wrap:anywhere}
+.stmt-total-banner{margin-top:8px;padding:7px 9px;background:#F4F6F8;border:1px solid #CBD5E1;font-size:12.5px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.stmt-table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:8px}
+.stmt-table th,.stmt-table td{border:1px solid #555;padding:5px 6px;vertical-align:top}
+.stmt-table thead th{background:#F3F4F6;text-align:center;font-weight:700;white-space:nowrap}
+.stmt-table td.num,.stmt-table th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stmt-table td.center{text-align:center;white-space:nowrap}
+.stmt-table td.item-col{word-break:keep-all;overflow-wrap:anywhere}
+.stmt-table tfoot td{background:#F8FAFC;font-weight:700}
+.stmt-foot-note{margin-top:10px;font-size:11.5px;color:#333;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.price-add-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px;padding:9px 10px;background:#FAFAF7;border:1px solid var(--line);border-radius:8px}
+.price-add-bar input{padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:12px;box-sizing:border-box}
+.price-row-actions{display:inline-flex;gap:4px;white-space:nowrap}
+.price-row-actions button{padding:3px 7px;font-size:11px;border-radius:5px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.price-row-actions button.danger{color:var(--danger);border-color:var(--danger-soft)}
+@media (max-width:700px){.stmt-controls{grid-template-columns:1fr 1fr}.stmt-parties{grid-template-columns:1fr}.stmt-supplier-grid{grid-template-columns:1fr}}
+@media print{
+  body.printing-statement > *:not(#statementModal){display:none !important}
+  body.printing-statement #statementModal{position:static !important;display:block !important;background:none !important;padding:0 !important}
+  body.printing-statement #statementModal .modal-box{max-width:none !important;max-height:none !important;overflow:visible !important;padding:0 !important;border:none !important;box-shadow:none !important;border-radius:0 !important}
+  body.printing-statement #statementModal .no-print{display:none !important}
+  body.printing-statement .stmt-sheet{border:1px solid #111 !important;padding:12mm 10mm !important;box-shadow:none !important}
+}
 </style>
 </head>
 <body>
@@ -346,7 +386,7 @@
  <details><summary>납품완료 처리와 부분납품</summary><ol><li>전량 납품했으면 해당 행을 체크하고 <strong>납품완료 처리</strong>를 눌러요.</li><li>일부만 납품했으면 한 행을 체크하고 <strong>부분납품</strong>을 눌러요. 이번 수량과 남은 수량을 확인한 뒤 저장해요.</li></ol></details>
  <details><summary>거래명세서 작성</summary><ol><li>납품이 끝난 품목을 체크해요.</li><li><strong>거래명세서 작성</strong>을 누르고 대상 건수를 확인해요.</li></ol></details>
  <details><summary>미정산 확인과 정산 확정</summary><ol><li><strong>미정산만</strong>에서 정산할 품목을 체크해 <strong>정산함에 담기</strong>를 눌러요.</li><li>이번 정산의 품목·수량·합계를 확인하고 <strong>정산 확정하기</strong>를 눌러요.</li></ol></details>
- <details><summary>월별집계와 단가리스트</summary><ol><li><strong>월별집계</strong>에서 연도를 골라 수주·납품·정산 금액을 확인해요.</li><li><strong>단가리스트</strong>에서 원본 Google Sheets 단가표를 열어 단가를 관리해요.</li></ol></details>
+ <details><summary>월별집계와 단가리스트</summary><ol><li><strong>월별집계</strong>에서 연도를 골라 수주·납품·정산 금액을 확인해요.</li><li><strong>단가리스트</strong>에서 품목 단가를 조회·추가·수정하거나 엑셀로 주고받을 수 있어요.</li></ol></details>
 </dialog>
 <div class="toast" id="toast"></div>
 
@@ -432,7 +472,7 @@
       엑셀에서 한 줄을 그대로 복사(Ctrl+C)해서 붙여넣으세요(Ctrl+V). 여러 줄(여러 건)과 셀 안 줄바꿈도 함께 인식해요.<br>
       헤더 없이 붙여넣으면 다음 순서로 인식해요: <b>관리번호, VUD, 라인, 공정, 설비호기, 제품S/N, 품목, 수량, 담당자, 수주일</b><br>
       (예: <code>4545560821&nbsp;&nbsp;메모리&nbsp;&nbsp;V1L&nbsp;&nbsp;METAL&nbsp;&nbsp;&nbsp;&nbsp;적외선리모콘 발신부 SET 투입_신형&nbsp;&nbsp;4&nbsp;&nbsp;박성혜&nbsp;&nbsp;2026-09-10</code>)<br>
-      헤더 줄(의뢰번호, VUD, 품목 등)을 포함하면 헤더 이름으로 자동 매칭해요. 단가는 Google Sheets의 '단가표'에서 품목명으로 찾아 입력하며, 미등록 품목의 단가와 금액은 빈칸으로 둡니다.
+      헤더 줄(의뢰번호, VUD, 품목 등)을 포함하면 헤더 이름으로 자동 매칭해요. 단가는 '단가리스트(단가표)'에서 품목명으로 찾아 입력하며, 미등록 품목의 단가와 금액은 빈칸으로 둡니다.
     </div>
     <textarea id="pasteArea" placeholder="여기에 Ctrl+V" style="width:100%;min-height:150px;font-family:Consolas,monospace;font-size:12px;padding:8px;border:1px solid var(--line);border-radius:6px;box-sizing:border-box"></textarea>
     <div id="pastePreview" class="paste-preview" aria-live="polite"></div>
@@ -444,8 +484,42 @@
   </div>
 </div>
 
+<div class="modal-overlay" id="statementModal" role="dialog" aria-modal="true" aria-label="거래명세서">
+  <div class="modal-box stmt-modal-box">
+    <div class="modal-title no-print">🧾 거래명세서</div>
+    <div class="stmt-controls no-print">
+      <div><label for="st_issueDate">발행일</label><input type="date" id="st_issueDate"></div>
+      <div><label for="st_recipient">공급받는자</label><input type="text" id="st_recipient" placeholder="거래처명 / VUD"></div>
+      <div><label for="st_manager">담당자</label><input type="text" id="st_manager" placeholder="현장담당자"></div>
+      <div><label for="st_memo">비고</label><input type="text" id="st_memo" placeholder="명세서 비고 (선택)"></div>
+    </div>
+    <details class="stmt-supplier-edit no-print" id="stmtSupplierDetails">
+      <summary>공급자 정보 편집 (저장하면 다음 명세서에도 자동 반영)</summary>
+      <div class="stmt-supplier-grid">
+        <div><label for="sup_company">상호</label><input id="sup_company" placeholder="예스히팅테크닉스"></div>
+        <div><label for="sup_bizNo">사업자등록번호</label><input id="sup_bizNo" placeholder="000-00-00000"></div>
+        <div><label for="sup_ceo">대표자</label><input id="sup_ceo" placeholder="대표자 성명"></div>
+        <div><label for="sup_phone">연락처</label><input id="sup_phone" placeholder="전화번호"></div>
+        <div><label for="sup_bizType">업태</label><input id="sup_bizType" placeholder="제조업 / 서비스업"></div>
+        <div><label for="sup_bizItem">종목</label><input id="sup_bizItem" placeholder="종목"></div>
+        <div style="grid-column:1/-1"><label for="sup_address">사업장 주소</label><input id="sup_address" placeholder="사업장 주소"></div>
+        <div style="grid-column:1/-1"><label for="sup_bank">입금계좌 안내</label><input id="sup_bank" placeholder="은행 / 계좌번호 / 예금주"></div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:8px">
+        <button type="button" class="btn-secondary" id="saveSupplierBtn">공급자 정보 저장</button>
+      </div>
+    </details>
+    <div id="statementSheet" class="stmt-sheet"></div>
+    <div class="modal-actions no-print">
+      <button type="button" class="btn-secondary" id="closeStatementBtn">닫기</button>
+      <button type="button" class="btn-secondary" id="downloadStatementXlsxBtn">↓ 엑셀(.xlsx) 다운로드</button>
+      <button type="button" class="btn-primary" id="printStatementBtn">🖨 인쇄 / PDF 저장</button>
+    </div>
+  </div>
+</div>
+
 <script>
-/* Cloudflare Pages PWA -> Apps Script API bridge (v1.0-stable) */
+/* Cloudflare Pages PWA -> Cloudflare D1 API bridge */
 (() => {
   const API_ENDPOINT = "/api/yht";
   function makeRunner(successHandler, failureHandler) {
@@ -1429,15 +1503,195 @@ function doBulkComplete(key) {
     showToast(`${ids.length}건 납품완료 처리했습니다`);
   }).withFailureHandler((e) => showToast("오류: " + e.message)).bulkComplete(key, ids, ADMIN_PW);
 }
+let currentStatement = null;
+
+function buildStatementSnapshot() {
+  if (!currentStatement) return null;
+  const issueDate = document.getElementById("st_issueDate").value || currentStatement.issueDate || TODAY;
+  const recipientName = document.getElementById("st_recipient").value.trim();
+  const recipientManager = document.getElementById("st_manager").value.trim();
+  const memo = document.getElementById("st_memo").value.trim();
+  const supplier = {
+    company: document.getElementById("sup_company").value.trim() || "예스히팅테크닉스",
+    bizNo: document.getElementById("sup_bizNo").value.trim(),
+    ceo: document.getElementById("sup_ceo").value.trim(),
+    address: document.getElementById("sup_address").value.trim(),
+    bizType: document.getElementById("sup_bizType").value.trim(),
+    bizItem: document.getElementById("sup_bizItem").value.trim(),
+    phone: document.getElementById("sup_phone").value.trim(),
+    bank: document.getElementById("sup_bank").value.trim(),
+  };
+  const rows = currentStatement.rows || [];
+  const totalQty = rows.reduce((s, r) => s + (Number(r.qty) || 0), 0);
+  const supplyAmount = rows.reduce((s, r) => s + (Number(r.amount) || 0), 0);
+  const vatAmount = Math.round(supplyAmount * 0.1);
+  const totalAmount = supplyAmount + vatAmount;
+  return {
+    statementNo: currentStatement.statementNo,
+    ledgerLabel: currentStatement.ledgerLabel || "",
+    issueDate,
+    recipient: { name: recipientName, manager: recipientManager },
+    memo,
+    supplier,
+    rows,
+    totalQty,
+    supplyAmount,
+    vatAmount,
+    totalAmount,
+  };
+}
+
+function renderStatementSheet() {
+  const sheet = document.getElementById("statementSheet");
+  const st = buildStatementSnapshot();
+  if (!sheet || !st) return;
+  const s = st.supplier;
+  const rowsHtml = st.rows.map((r, idx) => {
+    const spec = [r.line, r.process, r.eqp].filter(Boolean).join(" / ");
+    const supply = Number(r.amount) || 0;
+    const vat = Math.round(supply * 0.1);
+    return `<tr>`
+      + `<td class="center">${idx + 1}</td>`
+      + `<td class="center">${esc(r.id)}</td>`
+      + `<td>${esc(spec || "-")}</td>`
+      + `<td class="item-col">${esc(r.item)}</td>`
+      + `<td class="num">${Number(r.qty || 0).toLocaleString("ko-KR")}</td>`
+      + `<td class="num">${r.price === "" || r.price == null ? "-" : Number(r.price).toLocaleString("ko-KR")}</td>`
+      + `<td class="num">${supply.toLocaleString("ko-KR")}</td>`
+      + `<td class="num">${vat.toLocaleString("ko-KR")}</td>`
+      + `<td>${esc(r.note || r.doneDate || "")}</td>`
+      + `</tr>`;
+  }).join("");
+
+  sheet.innerHTML =
+    `<div class="stmt-head">`
+    + `<div><h3>거래명세서</h3><div style="font-size:11px;color:#555;margin-top:2px">구분: ${esc(st.ledgerLabel)} · 공급받는자 보관용</div></div>`
+    + `<div class="stmt-head-meta"><div>문서번호: <b>${esc(st.statementNo)}</b></div><div>발행일자: <b>${esc(st.issueDate)}</b></div></div>`
+    + `</div>`
+    + `<div class="stmt-parties">`
+    + `<div class="stmt-box"><div class="stmt-box-title">공급받는자</div><dl class="stmt-kv">`
+    + `<dt>상호/구분</dt><dd><b>${esc(st.recipient.name || "-")}</b></dd>`
+    + `<dt>담당자</dt><dd>${esc(st.recipient.manager || "-")}</dd>`
+    + `<dt>건수</dt><dd>${st.rows.length}건 (총 수량 ${st.totalQty.toLocaleString("ko-KR")})</dd>`
+    + `</dl><div class="stmt-total-banner"><span>합계금액 (VAT 포함)</span><span>₩ ${st.totalAmount.toLocaleString("ko-KR")}</span></div></div>`
+    + `<div class="stmt-box"><div class="stmt-box-title">공급자</div><dl class="stmt-kv">`
+    + `<dt>상호</dt><dd><b>${esc(s.company)}</b>${s.ceo ? ` (대표 ${esc(s.ceo)})` : ""}</dd>`
+    + `<dt>등록번호</dt><dd>${esc(s.bizNo || "-")}</dd>`
+    + `<dt>사업장</dt><dd>${esc(s.address || "-")}</dd>`
+    + `<dt>업태/종목</dt><dd>${esc([s.bizType, s.bizItem].filter(Boolean).join(" / ") || "-")}</dd>`
+    + `<dt>연락처</dt><dd>${esc(s.phone || "-")}</dd>`
+    + (s.bank ? `<dt>입금계좌</dt><dd>${esc(s.bank)}</dd>` : "")
+    + `</dl></div>`
+    + `</div>`
+    + `<table class="stmt-table"><thead><tr>`
+    + `<th>No</th><th>관리번호</th><th>라인/공정/호기</th><th>품목</th><th class="num">수량</th><th class="num">단가</th><th class="num">공급가액</th><th class="num">부가세</th><th>비고/납품일</th>`
+    + `</tr></thead><tbody>${rowsHtml}</tbody><tfoot>`
+    + `<tr><td colspan="4" class="center">합 계</td><td class="num">${st.totalQty.toLocaleString("ko-KR")}</td><td></td><td class="num">${st.supplyAmount.toLocaleString("ko-KR")}</td><td class="num">${st.vatAmount.toLocaleString("ko-KR")}</td><td class="num">총 ${st.totalAmount.toLocaleString("ko-KR")}원</td></tr>`
+    + `</tfoot></table>`
+    + `<div class="stmt-foot-note"><div>${st.memo ? `비고: ${esc(st.memo)}` : "상기와 같이 납품·정산 내역을 확인합니다."}</div><div>작성: ${esc(s.company)}</div></div>`;
+}
+
+function openStatementModal(res) {
+  currentStatement = res;
+  const sup = res.supplier || {};
+  document.getElementById("st_issueDate").value = res.issueDate || TODAY;
+  document.getElementById("st_recipient").value = res.recipient?.name || "";
+  document.getElementById("st_manager").value = res.recipient?.manager || "";
+  document.getElementById("st_memo").value = "";
+  document.getElementById("sup_company").value = sup.company || "예스히팅테크닉스";
+  document.getElementById("sup_bizNo").value = sup.bizNo || "";
+  document.getElementById("sup_ceo").value = sup.ceo || "";
+  document.getElementById("sup_address").value = sup.address || "";
+  document.getElementById("sup_bizType").value = sup.bizType || "";
+  document.getElementById("sup_bizItem").value = sup.bizItem || "";
+  document.getElementById("sup_phone").value = sup.phone || "";
+  document.getElementById("sup_bank").value = sup.bank || "";
+  document.getElementById("stmtSupplierDetails").open = false;
+  renderStatementSheet();
+  document.getElementById("statementModal").classList.add("open");
+}
+
+function closeStatementModal() {
+  document.getElementById("statementModal").classList.remove("open");
+  document.body.classList.remove("printing-statement");
+}
+
+function saveStatementSupplier() {
+  const st = buildStatementSnapshot();
+  if (!st) return;
+  google.script.run.withSuccessHandler((saved) => {
+    if (currentStatement) currentStatement.supplier = saved;
+    renderStatementSheet();
+    showToast("공급자 정보를 저장했습니다");
+  }).withFailureHandler((e) => showToast("오류: " + e.message)).saveStatementSettings(st.supplier, ADMIN_PW);
+}
+
+function printStatement() {
+  renderStatementSheet();
+  document.body.classList.add("printing-statement");
+  const cleanup = () => {
+    document.body.classList.remove("printing-statement");
+    window.removeEventListener("afterprint", cleanup);
+  };
+  window.addEventListener("afterprint", cleanup);
+  window.print();
+}
+
+async function downloadStatementXlsx() {
+  const st = buildStatementSnapshot();
+  if (!st) return;
+  try {
+    await ensureXlsx();
+    const s = st.supplier;
+    const aoa = [
+      ["거래명세서 (" + st.ledgerLabel + ")"],
+      ["문서번호", st.statementNo, "", "발행일자", st.issueDate, "", "공급자", s.company, s.ceo ? `대표 ${s.ceo}` : ""],
+      ["공급받는자", st.recipient.name || "-", "", "담당자", st.recipient.manager || "-", "", "사업자번호", s.bizNo || "-", s.phone || ""],
+      ["합계금액(VAT포함)", st.totalAmount, "", "공급가액", st.supplyAmount, "", "부가세", st.vatAmount, s.bank || ""],
+      ["사업장 주소", s.address || "-", "", "업태/종목", [s.bizType, s.bizItem].filter(Boolean).join(" / ") || "-", "", "비고", st.memo || "", ""],
+      [],
+      ["No", "관리번호", "라인/공정/호기", "품목", "수량", "단가", "공급가액", "부가세", "납품일/비고"],
+      ...st.rows.map((r, idx) => {
+        const supply = Number(r.amount) || 0;
+        const vat = Math.round(supply * 0.1);
+        const spec = [r.line, r.process, r.eqp].filter(Boolean).join(" / ");
+        return [
+          idx + 1,
+          r.id,
+          spec,
+          r.item,
+          Number(r.qty) || 0,
+          r.price === "" || r.price == null ? "" : Number(r.price),
+          supply,
+          vat,
+          [r.doneDate, r.note].filter(Boolean).join(" · "),
+        ];
+      }),
+      ["합계", "", "", "", st.totalQty, "", st.supplyAmount, st.vatAmount, `총 ${st.totalAmount.toLocaleString("ko-KR")}원`],
+    ];
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws["!cols"] = [
+      { wch: 6 }, { wch: 15 }, { wch: 22 }, { wch: 36 },
+      { wch: 8 }, { wch: 13 }, { wch: 14 }, { wch: 12 }, { wch: 22 },
+    ];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "거래명세서");
+    const safeName = `YHT_거래명세서_${st.issueDate}_${st.ledgerLabel}.xlsx`;
+    XLSX.writeFile(wb, safeName);
+    showToast(`거래명세서 엑셀을 저장했습니다 (${safeName})`);
+  } catch (e) {
+    showToast("엑셀 저장 오류: " + e.message);
+  }
+}
+
 function doSelectedStatement(key) {
   const ids = [...selected[key]];
   if (!ids.length || !ids.every(id => DATA[key].some(r => r.rowIndex === id && r.status === "완료"))) {
     return showToast("납품완료 건만 선택해 주세요");
   }
-  if (!confirm(`선택한 ${ids.length}건을 한 장의 거래명세서에 작성할까요?`)) return;
   google.script.run.withSuccessHandler((res) => {
     selected[key].clear(); renderTab(key);
-    showToast(`거래명세서에 ${ids.length}건을 작성했습니다`, res.statementUrl);
+    openStatementModal(res);
   }).withFailureHandler((e) => showToast("오류: " + e.message)).writeStatement(key, ids, ADMIN_PW);
 }
 function doBulkSettle(key) {
@@ -1838,17 +2092,120 @@ function fetchPriceItems() {
   return priceItemsPromise;
 }
 
+async function exportPriceListXlsx() {
+  if (!IS_OWNER) return;
+  try {
+    await ensureXlsx();
+    const items = await fetchPriceItems();
+    const aoa = [["품목", "단가"], ...items.map(r => [r.item, Number(r.price)])];
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws["!cols"] = [{ wch: 46 }, { wch: 15 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "단가표");
+    XLSX.writeFile(wb, `YHT_단가표_${TODAY}.xlsx`);
+    showToast(`단가표 ${items.length}건을 엑셀로 저장했습니다`);
+  } catch (e) {
+    showToast("단가표 저장 오류: " + e.message);
+  }
+}
+
+async function importPriceListFile(file) {
+  if (!IS_OWNER || !file) return;
+  try {
+    await ensureXlsx();
+    const bytes = await file.arrayBuffer();
+    const wb = XLSX.read(bytes, { type: "array" });
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+    const parsed = [];
+    for (let i = 0; i < rows.length; i++) {
+      const cells = rows[i];
+      if (!cells || !cells.length) continue;
+      const item = String(cells[0] ?? "").trim();
+      const rawPrice = String(cells[1] ?? "").replace(/[,\s₩원]/g, "").trim();
+      if (!item || (i === 0 && /품목|item/i.test(item) && /단가|price/i.test(String(cells[1] ?? "")))) continue;
+      const price = Number(rawPrice);
+      if (!Number.isFinite(price) || price < 0) continue;
+      parsed.push({ item, price });
+    }
+    if (!parsed.length) return showToast("엑셀에서 유효한 (품목, 단가) 행을 찾지 못했어요");
+    if (!confirm(`엑셀에서 인식한 ${parsed.length}개 품목 단가를 반영할까요? (동일 품목명은 단가가 갱신됩니다)`)) return;
+    google.script.run.withSuccessHandler((updated) => {
+      PRICE_ITEMS = updated;
+      priceItemsLoadedAt = Date.now();
+      renderPriceList(false);
+      showToast(`단가표 ${parsed.length}건을 반영했습니다`);
+    }).withFailureHandler((e) => showToast("오류: " + e.message)).importPriceItems(parsed, ADMIN_PW);
+  } catch (e) {
+    showToast("엑셀 읽기 오류: " + e.message);
+  }
+}
+
+function addOrUpdatePriceFromBar() {
+  const itemEl = document.getElementById("newPriceItem");
+  const priceEl = document.getElementById("newPriceValue");
+  const item = itemEl.value.trim();
+  const price = Number(String(priceEl.value).replace(/[,\s₩원]/g, ""));
+  if (!item) return showToast("품목명을 입력해 주세요");
+  if (!Number.isFinite(price) || price < 0) return showToast("단가를 숫자로 입력해 주세요");
+  google.script.run.withSuccessHandler((updated) => {
+    PRICE_ITEMS = updated;
+    priceItemsLoadedAt = Date.now();
+    renderPriceList(false);
+    showToast("단가를 저장했습니다");
+  }).withFailureHandler((e) => showToast("오류: " + e.message)).savePriceItem({ item, price }, ADMIN_PW);
+}
+
+function editPriceItemRow(id) {
+  const target = (PRICE_ITEMS || []).find(x => x.id === id);
+  if (!target) return;
+  const nextItem = prompt("품목명", target.item);
+  if (nextItem === null) return;
+  const nextPriceStr = prompt(`"${nextItem.trim()}" 단가 (원)`, String(target.price));
+  if (nextPriceStr === null) return;
+  const nextPrice = Number(String(nextPriceStr).replace(/[,\s₩원]/g, ""));
+  if (!nextItem.trim() || !Number.isFinite(nextPrice) || nextPrice < 0) {
+    return showToast("품목명과 숫자 단가를 올바르게 입력해 주세요");
+  }
+  google.script.run.withSuccessHandler((updated) => {
+    PRICE_ITEMS = updated;
+    priceItemsLoadedAt = Date.now();
+    renderPriceList(false);
+    showToast("단가를 수정했습니다");
+  }).withFailureHandler((e) => showToast("오류: " + e.message)).savePriceItem({ id, item: nextItem.trim(), price: nextPrice }, ADMIN_PW);
+}
+
+function deletePriceItemRow(id) {
+  const target = (PRICE_ITEMS || []).find(x => x.id === id);
+  if (!target) return;
+  if (!confirm(`"${target.item}" 단가를 삭제할까요? (기존 수주 내역 단가는 변경되지 않습니다)`)) return;
+  google.script.run.withSuccessHandler((updated) => {
+    PRICE_ITEMS = updated;
+    priceItemsLoadedAt = Date.now();
+    renderPriceList(false);
+    showToast("단가를 삭제했습니다");
+  }).withFailureHandler((e) => showToast("오류: " + e.message)).deletePriceItem(id, ADMIN_PW);
+}
+
 async function renderPriceList(refresh=false){
   const panel=document.getElementById("tab-prices");
-  const link='<a class="filter-btn" href="https://docs.google.com/spreadsheets/d/1LkVCut8GWG3nS6l3WgAAiqzh6RvGgf2ehlvAis7ilGY/edit?gid=1465570087" target="_blank" rel="noopener noreferrer">Google Sheets 단가표 열기 ↗</a>';
-  panel.innerHTML=`<div class="panel"><div class="layout-tools"><strong>단가리스트</strong><div class="row">${IS_OWNER?link+'<button type="button" class="filter-btn" onclick="renderPriceList(true)">새로고침</button>':""}</div></div><div id="priceListBody" style="padding:0 14px 14px">${IS_OWNER?"단가표를 불러오는 중…":"단가리스트를 보려면 관리자 모드로 전환해 주세요."}</div></div>`;
+  const tools = IS_OWNER
+    ? '<button type="button" class="filter-btn" onclick="exportPriceListXlsx()">엑셀 저장</button>'
+      + '<button type="button" class="filter-btn" onclick="priceImportInput.click()">엑셀 반영</button>'
+      + '<button type="button" class="filter-btn" onclick="renderPriceList(true)">새로고침</button>'
+    : "";
+  panel.innerHTML=`<div class="panel"><div class="layout-tools"><strong>단가리스트</strong><div class="row">${tools}</div></div><div id="priceListBody" style="padding:0 14px 14px">${IS_OWNER?"단가표를 불러오는 중…":"단가리스트를 보려면 관리자 모드로 전환해 주세요."}</div></div>`;
   if(!IS_OWNER)return;
   const body=panel.querySelector("#priceListBody");
   if(refresh)priceItemsLoadedAt=0;
   try{
     const items=await fetchPriceItems();
     if(!body.isConnected)return;
-    body.innerHTML=items.length?`<table class="agg"><thead><tr><th>품목</th><th>단가</th></tr></thead><tbody>${items.map(r=>`<tr><td>${esc(r.item)}</td><td>${won(r.price)}</td></tr>`).join("")}</tbody></table>`:"등록된 단가가 없습니다.";
+    const addBar = `<div class="price-add-bar"><input id="newPriceItem" placeholder="새 품목명 (기존 품목명 입력 시 단가 갱신)" style="flex:1;min-width:180px"><input id="newPriceValue" type="number" min="0" placeholder="단가(원)" style="width:130px"><button type="button" class="btn-primary" onclick="addOrUpdatePriceFromBar()">저장</button></div>`;
+    const table = items.length
+      ? `<table class="agg"><thead><tr><th>품목</th><th>단가</th><th style="width:96px">관리</th></tr></thead><tbody>${items.map(r=>`<tr><td>${esc(r.item)}</td><td>${won(r.price)}</td><td><span class="price-row-actions"><button type="button" onclick="editPriceItemRow(${r.id})">수정</button><button type="button" class="danger" onclick="deletePriceItemRow(${r.id})">삭제</button></span></td></tr>`).join("")}</tbody></table>`
+      : "등록된 단가가 없습니다.";
+    body.innerHTML = addBar + table;
   }catch(e){if(body.isConnected)body.textContent="단가표를 불러오지 못했어요. "+e.message;}
 }
 function renderPriceChoices(items) {
@@ -1999,6 +2356,23 @@ document.getElementById("pasteArea").addEventListener("input", renderPastePrevie
 document.getElementById("cancelPasteBtn").onclick = () => closePasteModal(true);
 document.getElementById("convertPasteBtn").onclick = convertPasteToForm;
 document.getElementById("submitPasteBtn").onclick = submitPasteModal;
+document.getElementById("closeStatementBtn").onclick = closeStatementModal;
+document.getElementById("saveSupplierBtn").onclick = saveStatementSupplier;
+document.getElementById("printStatementBtn").onclick = printStatement;
+document.getElementById("downloadStatementXlsxBtn").onclick = downloadStatementXlsx;
+["st_issueDate","st_recipient","st_manager","st_memo","sup_company","sup_bizNo","sup_ceo","sup_address","sup_bizType","sup_bizItem","sup_phone","sup_bank"].forEach(id => {
+  document.getElementById(id).addEventListener("input", renderStatementSheet);
+});
+
+const priceImportInput = document.createElement("input");
+priceImportInput.type = "file";
+priceImportInput.accept = ".xlsx,.xls";
+priceImportInput.style.display = "none";
+document.body.appendChild(priceImportInput);
+priceImportInput.onchange = (e) => {
+  const file = e.target.files[0]; priceImportInput.value = "";
+  if (file) importPriceListFile(file);
+};
 
 const settlementFileInput = document.createElement("input");
 settlementFileInput.type = "file";
