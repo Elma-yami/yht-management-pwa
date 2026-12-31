@@ -327,44 +327,57 @@
 .paste-preview-meta{color:var(--sub);font-size:11px;margin-top:2px;overflow-wrap:anywhere}
 .paste-preview-more{padding:6px 8px;text-align:center;color:var(--sub);font-size:11px;background:#FAFAF7}
 .stmt-modal-box{max-width:860px}
-.stmt-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.stmt-controls{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:10px}
 .stmt-controls label{display:block;font-size:11px;color:var(--sub);font-weight:600;margin-bottom:2px}
-.stmt-controls input{width:100%;padding:5px 8px;border:1px solid var(--line);border-radius:6px;font-size:12px;box-sizing:border-box}
+.stmt-controls input{padding:5px 8px;border:1px solid var(--line);border-radius:6px;font-size:12px;box-sizing:border-box}
 .stmt-supplier-edit{margin-bottom:10px;border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#FAFAF7}
 .stmt-supplier-edit summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--ink)}
-.stmt-supplier-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 10px;margin-top:8px}
+.stmt-party-edit-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.stmt-supplier-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;margin-top:6px}
 .stmt-supplier-grid label{display:block;font-size:11px;color:var(--sub);margin-bottom:2px;font-weight:600}
-.stmt-supplier-grid input{width:100%;padding:5px 8px;border:1px solid var(--line);border-radius:6px;font-size:12px;box-sizing:border-box;background:#fff}
-.stmt-sheet{border:1px solid #222;border-radius:4px;background:#fff;color:#111;padding:18px 20px;font-size:12px;line-height:1.45}
-.stmt-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #111;padding-bottom:8px;margin-bottom:12px;gap:12px;flex-wrap:wrap}
-.stmt-head h3{margin:0;font-size:22px;letter-spacing:0.35em;font-weight:800}
-.stmt-head-meta{font-size:11.5px;text-align:right;color:#333}
-.stmt-parties{display:grid;grid-template-columns:1fr 1.15fr;gap:10px;margin-bottom:12px}
-.stmt-box{border:1px solid #444;padding:8px 10px}
-.stmt-box-title{font-size:11px;font-weight:700;color:#444;border-bottom:1px solid #ddd;padding-bottom:3px;margin-bottom:5px}
-.stmt-kv{display:grid;grid-template-columns:72px 1fr;gap:2px 6px;font-size:11.5px}
-.stmt-kv dt{color:#555;font-weight:600}.stmt-kv dd{margin:0;overflow-wrap:anywhere}
-.stmt-total-banner{margin-top:8px;padding:7px 9px;background:#F4F6F8;border:1px solid #CBD5E1;font-size:12.5px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.stmt-table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:8px}
-.stmt-table th,.stmt-table td{border:1px solid #555;padding:5px 6px;vertical-align:top}
-.stmt-table thead th{background:#F3F4F6;text-align:center;font-weight:700;white-space:nowrap}
-.stmt-table td.num,.stmt-table th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.stmt-table td.center{text-align:center;white-space:nowrap}
-.stmt-table td.item-col{word-break:keep-all;overflow-wrap:anywhere}
-.stmt-table tfoot td{background:#F8FAFC;font-weight:700}
-.stmt-foot-note{margin-top:10px;font-size:11.5px;color:#333;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.stmt-supplier-grid input{width:100%;padding:5px 7px;border:1px solid var(--line);border-radius:6px;font-size:11.5px;box-sizing:border-box;background:#fff}
+.stmt-sheet{border:1px solid #d1d5db;border-radius:4px;background:#fff;color:#000;padding:18px 20px;font-size:12px;line-height:1.35}
+.stmt-top{display:grid;grid-template-columns:130px 1fr 130px;align-items:end;margin-bottom:8px}
+.stmt-date-box{text-align:center;font-size:12px}
+.stmt-date-label{border-bottom:1px solid #333;padding:2px 0;letter-spacing:0.25em;font-weight:600}
+.stmt-date-val{padding:3px 0;font-variant-numeric:tabular-nums;font-weight:600}
+.stmt-title-wrap{text-align:center}
+.stmt-title-wrap h3{display:inline-block;margin:0;font-size:26px;font-weight:800;letter-spacing:0.18em;padding:0 16px 4px;border-bottom:2.5px solid #000}
+.stmt-party-table{width:100%;border-collapse:collapse;border:1.5px solid #000;font-size:11.5px;margin-bottom:7px;table-layout:fixed}
+.stmt-party-table th,.stmt-party-table td{border:1px dotted #555;padding:5px 6px;text-align:center;vertical-align:middle;word-break:keep-all;overflow-wrap:anywhere}
+.stmt-party-table .stmt-side{width:34px;border-right:1px solid #000;font-weight:700;line-height:1.55;letter-spacing:0.1em}
+.stmt-party-table .stmt-side.right{border-left:1.5px solid #000}
+.stmt-party-table .stmt-k{width:76px;font-weight:600}
+.stmt-sum-table{width:100%;border-collapse:collapse;border:1.5px solid #000;margin-bottom:7px;font-size:12.5px;font-weight:700}
+.stmt-sum-table td{padding:7px 10px;text-align:center}
+.stmt-sum-table td:first-child{width:36%;border-right:1.5px solid #000}
+.stmt-sum-table td:last-child{font-size:14px;font-variant-numeric:tabular-nums}
+.stmt-items-table{width:100%;border-collapse:collapse;border:1.5px solid #000;font-size:11.5px}
+.stmt-items-table th,.stmt-items-table td{border:1px dotted #555;padding:4px 6px;vertical-align:middle}
+.stmt-items-table thead th{border-bottom:1.5px solid #000;text-align:center;font-weight:700;white-space:nowrap;padding:6px 5px}
+.stmt-items-table td.center{text-align:center;white-space:nowrap}
+.stmt-items-table td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stmt-items-table td.item-col{text-align:left;word-break:keep-all;overflow-wrap:anywhere;line-height:1.35}
+.stmt-items-table tbody tr{height:24px}
+.stmt-sign-table{width:100%;border-collapse:collapse;border:1.5px solid #000;margin-top:8px;font-size:12px}
+.stmt-sign-table td{padding:7px 10px;border-right:1.5px solid #000}
+.stmt-sign-table td:last-child{border-right:none}
+.stmt-sign-label{width:20%;background:#D9D9D9;text-align:center;font-weight:700;letter-spacing:0.35em}
+.stmt-sign-box{width:30%;text-align:right}
 .price-add-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:10px;padding:9px 10px;background:#FAFAF7;border:1px solid var(--line);border-radius:8px}
 .price-add-bar input{padding:6px 8px;border:1px solid var(--line);border-radius:6px;font-size:12px;box-sizing:border-box}
 .price-row-actions{display:inline-flex;gap:4px;white-space:nowrap}
 .price-row-actions button{padding:3px 7px;font-size:11px;border-radius:5px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
 .price-row-actions button.danger{color:var(--danger);border-color:var(--danger-soft)}
-@media (max-width:700px){.stmt-controls{grid-template-columns:1fr 1fr}.stmt-parties{grid-template-columns:1fr}.stmt-supplier-grid{grid-template-columns:1fr}}
+@media (max-width:700px){.stmt-party-edit-cols{grid-template-columns:1fr}.stmt-top{grid-template-columns:110px 1fr 20px}}
 @media print{
+  @page{size:A4 portrait;margin:10mm}
   body.printing-statement > *:not(#statementModal){display:none !important}
   body.printing-statement #statementModal{position:static !important;display:block !important;background:none !important;padding:0 !important}
   body.printing-statement #statementModal .modal-box{max-width:none !important;max-height:none !important;overflow:visible !important;padding:0 !important;border:none !important;box-shadow:none !important;border-radius:0 !important}
   body.printing-statement #statementModal .no-print{display:none !important}
-  body.printing-statement .stmt-sheet{border:1px solid #111 !important;padding:12mm 10mm !important;box-shadow:none !important}
+  body.printing-statement .stmt-sheet{border:none !important;padding:0 !important;box-shadow:none !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.printing-statement .stmt-sign-label{background:#D9D9D9 !important}
 }
 </style>
 </head>
@@ -488,25 +501,37 @@
   <div class="modal-box stmt-modal-box">
     <div class="modal-title no-print">🧾 거래명세서</div>
     <div class="stmt-controls no-print">
-      <div><label for="st_issueDate">발행일</label><input type="date" id="st_issueDate"></div>
-      <div><label for="st_recipient">공급받는자</label><input type="text" id="st_recipient" placeholder="거래처명 / VUD"></div>
-      <div><label for="st_manager">담당자</label><input type="text" id="st_manager" placeholder="현장담당자"></div>
-      <div><label for="st_memo">비고</label><input type="text" id="st_memo" placeholder="명세서 비고 (선택)"></div>
+      <div><label for="st_issueDate">거래일자</label><input type="date" id="st_issueDate"></div>
+      <div style="font-size:11.5px;color:var(--sub);padding-bottom:6px">선택한 납품완료 건이 아래 양식에 자동 채워집니다.</div>
     </div>
     <details class="stmt-supplier-edit no-print" id="stmtSupplierDetails">
-      <summary>공급자 정보 편집 (저장하면 다음 명세서에도 자동 반영)</summary>
-      <div class="stmt-supplier-grid">
-        <div><label for="sup_company">상호</label><input id="sup_company" placeholder="예스히팅테크닉스"></div>
-        <div><label for="sup_bizNo">사업자등록번호</label><input id="sup_bizNo" placeholder="000-00-00000"></div>
-        <div><label for="sup_ceo">대표자</label><input id="sup_ceo" placeholder="대표자 성명"></div>
-        <div><label for="sup_phone">연락처</label><input id="sup_phone" placeholder="전화번호"></div>
-        <div><label for="sup_bizType">업태</label><input id="sup_bizType" placeholder="제조업 / 서비스업"></div>
-        <div><label for="sup_bizItem">종목</label><input id="sup_bizItem" placeholder="종목"></div>
-        <div style="grid-column:1/-1"><label for="sup_address">사업장 주소</label><input id="sup_address" placeholder="사업장 주소"></div>
-        <div style="grid-column:1/-1"><label for="sup_bank">입금계좌 안내</label><input id="sup_bank" placeholder="은행 / 계좌번호 / 예금주"></div>
+      <summary>공급자 · 공급받는자 정보 편집 (필요 시 수정 후 저장)</summary>
+      <div class="stmt-party-edit-cols">
+        <div>
+          <strong style="font-size:12px">공급자</strong>
+          <div class="stmt-supplier-grid">
+            <div><label for="sup_company">상호</label><input id="sup_company"></div>
+            <div><label for="sup_bizNo">사업자등록번호</label><input id="sup_bizNo"></div>
+            <div><label for="sup_ceo">대표자</label><input id="sup_ceo"></div>
+            <div><label for="sup_bizType">업태</label><input id="sup_bizType"></div>
+            <div style="grid-column:1/-1"><label for="sup_bizItem">종목</label><input id="sup_bizItem"></div>
+            <div style="grid-column:1/-1"><label for="sup_address">주소</label><input id="sup_address"></div>
+          </div>
+        </div>
+        <div>
+          <strong style="font-size:12px">공급받는자</strong>
+          <div class="stmt-supplier-grid">
+            <div><label for="rec_company">상호</label><input id="rec_company"></div>
+            <div><label for="rec_bizNo">사업자등록번호</label><input id="rec_bizNo"></div>
+            <div><label for="rec_ceo">대표자</label><input id="rec_ceo"></div>
+            <div><label for="rec_bizType">업태</label><input id="rec_bizType"></div>
+            <div style="grid-column:1/-1"><label for="rec_bizItem">종목</label><input id="rec_bizItem"></div>
+            <div style="grid-column:1/-1"><label for="rec_address">주소</label><input id="rec_address"></div>
+          </div>
+        </div>
       </div>
       <div style="display:flex;justify-content:flex-end;margin-top:8px">
-        <button type="button" class="btn-secondary" id="saveSupplierBtn">공급자 정보 저장</button>
+        <button type="button" class="btn-secondary" id="saveSupplierBtn">공급자·공급받는자 정보 저장</button>
       </div>
     </details>
     <div id="statementSheet" class="stmt-sheet"></div>
@@ -1508,36 +1533,32 @@ let currentStatement = null;
 function buildStatementSnapshot() {
   if (!currentStatement) return null;
   const issueDate = document.getElementById("st_issueDate").value || currentStatement.issueDate || TODAY;
-  const recipientName = document.getElementById("st_recipient").value.trim();
-  const recipientManager = document.getElementById("st_manager").value.trim();
-  const memo = document.getElementById("st_memo").value.trim();
   const supplier = {
-    company: document.getElementById("sup_company").value.trim() || "예스히팅테크닉스",
+    company: document.getElementById("sup_company").value.trim() || "케이에스티주식회사",
     bizNo: document.getElementById("sup_bizNo").value.trim(),
     ceo: document.getElementById("sup_ceo").value.trim(),
     address: document.getElementById("sup_address").value.trim(),
     bizType: document.getElementById("sup_bizType").value.trim(),
     bizItem: document.getElementById("sup_bizItem").value.trim(),
-    phone: document.getElementById("sup_phone").value.trim(),
-    bank: document.getElementById("sup_bank").value.trim(),
+  };
+  const recipient = {
+    company: document.getElementById("rec_company").value.trim() || "㈜예스히팅테크닉스",
+    bizNo: document.getElementById("rec_bizNo").value.trim(),
+    ceo: document.getElementById("rec_ceo").value.trim(),
+    address: document.getElementById("rec_address").value.trim(),
+    bizType: document.getElementById("rec_bizType").value.trim(),
+    bizItem: document.getElementById("rec_bizItem").value.trim(),
   };
   const rows = currentStatement.rows || [];
-  const totalQty = rows.reduce((s, r) => s + (Number(r.qty) || 0), 0);
   const supplyAmount = rows.reduce((s, r) => s + (Number(r.amount) || 0), 0);
-  const vatAmount = Math.round(supplyAmount * 0.1);
-  const totalAmount = supplyAmount + vatAmount;
   return {
     statementNo: currentStatement.statementNo,
     ledgerLabel: currentStatement.ledgerLabel || "",
     issueDate,
-    recipient: { name: recipientName, manager: recipientManager },
-    memo,
     supplier,
+    recipient,
     rows,
-    totalQty,
     supplyAmount,
-    vatAmount,
-    totalAmount,
   };
 }
 
@@ -1546,66 +1567,73 @@ function renderStatementSheet() {
   const st = buildStatementSnapshot();
   if (!sheet || !st) return;
   const s = st.supplier;
-  const rowsHtml = st.rows.map((r, idx) => {
-    const spec = [r.line, r.process, r.eqp].filter(Boolean).join(" / ");
-    const supply = Number(r.amount) || 0;
-    const vat = Math.round(supply * 0.1);
-    return `<tr>`
-      + `<td class="center">${idx + 1}</td>`
-      + `<td class="center">${esc(r.id)}</td>`
-      + `<td>${esc(spec || "-")}</td>`
-      + `<td class="item-col">${esc(r.item)}</td>`
-      + `<td class="num">${Number(r.qty || 0).toLocaleString("ko-KR")}</td>`
-      + `<td class="num">${r.price === "" || r.price == null ? "-" : Number(r.price).toLocaleString("ko-KR")}</td>`
-      + `<td class="num">${supply.toLocaleString("ko-KR")}</td>`
-      + `<td class="num">${vat.toLocaleString("ko-KR")}</td>`
-      + `<td>${esc(r.note || r.doneDate || "")}</td>`
-      + `</tr>`;
-  }).join("");
+  const rec = st.recipient;
+  const rowCount = Math.max(19, st.rows.length);
+  const bodyRows = [];
+  for (let i = 0; i < rowCount; i++) {
+    const r = st.rows[i];
+    if (r) {
+      const priceText = r.price === "" || r.price == null ? "" : Number(r.price).toLocaleString("ko-KR");
+      const amtText = r.amount === "" || r.amount == null ? "" : Number(r.amount).toLocaleString("ko-KR");
+      bodyRows.push(
+        `<tr>`
+        + `<td class="center">${i + 1}</td>`
+        + `<td class="item-col">${esc(r.item)}</td>`
+        + `<td class="center">${Number(r.qty || 0).toLocaleString("ko-KR")}</td>`
+        + `<td class="num">${priceText}</td>`
+        + `<td class="num">${amtText}</td>`
+        + `<td class="center">${esc(r.id)}</td>`
+        + `<td class="center">${esc(r.owner || "")}</td>`
+        + `</tr>`
+      );
+    } else {
+      bodyRows.push(
+        `<tr><td class="center">${i + 1}</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>`
+      );
+    }
+  }
 
   sheet.innerHTML =
-    `<div class="stmt-head">`
-    + `<div><h3>거래명세서</h3><div style="font-size:11px;color:#555;margin-top:2px">구분: ${esc(st.ledgerLabel)} · 공급받는자 보관용</div></div>`
-    + `<div class="stmt-head-meta"><div>문서번호: <b>${esc(st.statementNo)}</b></div><div>발행일자: <b>${esc(st.issueDate)}</b></div></div>`
+    `<div class="stmt-top">`
+    + `<div class="stmt-date-box"><div class="stmt-date-label">거 래 일 자</div><div class="stmt-date-val">${esc(st.issueDate)}</div></div>`
+    + `<div class="stmt-title-wrap"><h3>거래명세서</h3></div>`
+    + `<div></div>`
     + `</div>`
-    + `<div class="stmt-parties">`
-    + `<div class="stmt-box"><div class="stmt-box-title">공급받는자</div><dl class="stmt-kv">`
-    + `<dt>상호/구분</dt><dd><b>${esc(st.recipient.name || "-")}</b></dd>`
-    + `<dt>담당자</dt><dd>${esc(st.recipient.manager || "-")}</dd>`
-    + `<dt>건수</dt><dd>${st.rows.length}건 (총 수량 ${st.totalQty.toLocaleString("ko-KR")})</dd>`
-    + `</dl><div class="stmt-total-banner"><span>합계금액 (VAT 포함)</span><span>₩ ${st.totalAmount.toLocaleString("ko-KR")}</span></div></div>`
-    + `<div class="stmt-box"><div class="stmt-box-title">공급자</div><dl class="stmt-kv">`
-    + `<dt>상호</dt><dd><b>${esc(s.company)}</b>${s.ceo ? ` (대표 ${esc(s.ceo)})` : ""}</dd>`
-    + `<dt>등록번호</dt><dd>${esc(s.bizNo || "-")}</dd>`
-    + `<dt>사업장</dt><dd>${esc(s.address || "-")}</dd>`
-    + `<dt>업태/종목</dt><dd>${esc([s.bizType, s.bizItem].filter(Boolean).join(" / ") || "-")}</dd>`
-    + `<dt>연락처</dt><dd>${esc(s.phone || "-")}</dd>`
-    + (s.bank ? `<dt>입금계좌</dt><dd>${esc(s.bank)}</dd>` : "")
-    + `</dl></div>`
-    + `</div>`
-    + `<table class="stmt-table"><thead><tr>`
-    + `<th>No</th><th>관리번호</th><th>라인/공정/호기</th><th>품목</th><th class="num">수량</th><th class="num">단가</th><th class="num">공급가액</th><th class="num">부가세</th><th>비고/납품일</th>`
-    + `</tr></thead><tbody>${rowsHtml}</tbody><tfoot>`
-    + `<tr><td colspan="4" class="center">합 계</td><td class="num">${st.totalQty.toLocaleString("ko-KR")}</td><td></td><td class="num">${st.supplyAmount.toLocaleString("ko-KR")}</td><td class="num">${st.vatAmount.toLocaleString("ko-KR")}</td><td class="num">총 ${st.totalAmount.toLocaleString("ko-KR")}원</td></tr>`
-    + `</tfoot></table>`
-    + `<div class="stmt-foot-note"><div>${st.memo ? `비고: ${esc(st.memo)}` : "상기와 같이 납품·정산 내역을 확인합니다."}</div><div>작성: ${esc(s.company)}</div></div>`;
+    + `<table class="stmt-party-table"><tbody>`
+    + `<tr><th class="stmt-side" rowspan="6">공<br>급<br>자</th><th class="stmt-k">상호</th><td>${esc(s.company)}</td><th class="stmt-side right" rowspan="6">공<br>급<br>받<br>는<br>자</th><th class="stmt-k">상호</th><td>${esc(rec.company)}</td></tr>`
+    + `<tr><th class="stmt-k">사업자<br>등록번호</th><td>${esc(s.bizNo)}</td><th class="stmt-k">사업자<br>등록번호</th><td>${esc(rec.bizNo)}</td></tr>`
+    + `<tr><th class="stmt-k">대표자</th><td>${esc(s.ceo)}</td><th class="stmt-k">대표자</th><td>${esc(rec.ceo)}</td></tr>`
+    + `<tr><th class="stmt-k">주소</th><td>${esc(s.address)}</td><th class="stmt-k">주소</th><td>${esc(rec.address)}</td></tr>`
+    + `<tr><th class="stmt-k">업태</th><td>${esc(s.bizType)}</td><th class="stmt-k">업태</th><td>${esc(rec.bizType)}</td></tr>`
+    + `<tr><th class="stmt-k">종목</th><td>${esc(s.bizItem)}</td><th class="stmt-k">종목</th><td>${esc(rec.bizItem)}</td></tr>`
+    + `</tbody></table>`
+    + `<table class="stmt-sum-table"><tbody><tr><td>합계금액(VAT 별도)</td><td>${st.supplyAmount.toLocaleString("ko-KR")}</td></tr></tbody></table>`
+    + `<table class="stmt-items-table"><thead><tr>`
+    + `<th style="width:6%">NO</th><th style="width:35%">품목</th><th style="width:9%">수량</th><th style="width:11%">단가</th><th style="width:13%">금액</th><th style="width:16%">AS번호</th><th style="width:10%">담당자</th>`
+    + `</tr></thead><tbody>${bodyRows.join("")}</tbody></table>`
+    + `<table class="stmt-sign-table"><tbody><tr>`
+    + `<td class="stmt-sign-label">인 수 자</td><td class="stmt-sign-box">(인)</td>`
+    + `<td class="stmt-sign-label">납 품 자</td><td class="stmt-sign-box">(인)</td>`
+    + `</tr></tbody></table>`;
 }
 
 function openStatementModal(res) {
   currentStatement = res;
   const sup = res.supplier || {};
+  const rec = res.recipient || {};
   document.getElementById("st_issueDate").value = res.issueDate || TODAY;
-  document.getElementById("st_recipient").value = res.recipient?.name || "";
-  document.getElementById("st_manager").value = res.recipient?.manager || "";
-  document.getElementById("st_memo").value = "";
-  document.getElementById("sup_company").value = sup.company || "예스히팅테크닉스";
-  document.getElementById("sup_bizNo").value = sup.bizNo || "";
-  document.getElementById("sup_ceo").value = sup.ceo || "";
-  document.getElementById("sup_address").value = sup.address || "";
-  document.getElementById("sup_bizType").value = sup.bizType || "";
-  document.getElementById("sup_bizItem").value = sup.bizItem || "";
-  document.getElementById("sup_phone").value = sup.phone || "";
-  document.getElementById("sup_bank").value = sup.bank || "";
+  document.getElementById("sup_company").value = sup.company || "케이에스티주식회사";
+  document.getElementById("sup_bizNo").value = sup.bizNo || "125-81-90741";
+  document.getElementById("sup_ceo").value = sup.ceo || "류 주 환";
+  document.getElementById("sup_address").value = sup.address || "경기도 평택시 진위면 동천1길 28";
+  document.getElementById("sup_bizType").value = sup.bizType || "제조업";
+  document.getElementById("sup_bizItem").value = sup.bizItem || "반도체 실험실용장비";
+  document.getElementById("rec_company").value = rec.company || "㈜예스히팅테크닉스";
+  document.getElementById("rec_bizNo").value = rec.bizNo || "125-81-85705";
+  document.getElementById("rec_ceo").value = rec.ceo || "장 동 복, 김 도 하";
+  document.getElementById("rec_address").value = rec.address || "경기도 평택시 진위면 마산12로 27";
+  document.getElementById("rec_bizType").value = rec.bizType || "제조업";
+  document.getElementById("rec_bizItem").value = rec.bizItem || "반도체부품,자동화기계";
   document.getElementById("stmtSupplierDetails").open = false;
   renderStatementSheet();
   document.getElementById("statementModal").classList.add("open");
@@ -1620,10 +1648,13 @@ function saveStatementSupplier() {
   const st = buildStatementSnapshot();
   if (!st) return;
   google.script.run.withSuccessHandler((saved) => {
-    if (currentStatement) currentStatement.supplier = saved;
+    if (currentStatement) {
+      currentStatement.supplier = saved.supplier;
+      currentStatement.recipient = saved.recipient;
+    }
     renderStatementSheet();
-    showToast("공급자 정보를 저장했습니다");
-  }).withFailureHandler((e) => showToast("오류: " + e.message)).saveStatementSettings(st.supplier, ADMIN_PW);
+    showToast("공급자·공급받는자 정보를 저장했습니다");
+  }).withFailureHandler((e) => showToast("오류: " + e.message)).saveStatementSettings({ supplier: st.supplier, recipient: st.recipient }, ADMIN_PW);
 }
 
 function printStatement() {
@@ -1643,40 +1674,95 @@ async function downloadStatementXlsx() {
   try {
     await ensureXlsx();
     const s = st.supplier;
+    const rec = st.recipient;
+    const rowCount = Math.max(19, st.rows.length);
     const aoa = [
-      ["거래명세서 (" + st.ledgerLabel + ")"],
-      ["문서번호", st.statementNo, "", "발행일자", st.issueDate, "", "공급자", s.company, s.ceo ? `대표 ${s.ceo}` : ""],
-      ["공급받는자", st.recipient.name || "-", "", "담당자", st.recipient.manager || "-", "", "사업자번호", s.bizNo || "-", s.phone || ""],
-      ["합계금액(VAT포함)", st.totalAmount, "", "공급가액", st.supplyAmount, "", "부가세", st.vatAmount, s.bank || ""],
-      ["사업장 주소", s.address || "-", "", "업태/종목", [s.bizType, s.bizItem].filter(Boolean).join(" / ") || "-", "", "비고", st.memo || "", ""],
-      [],
-      ["No", "관리번호", "라인/공정/호기", "품목", "수량", "단가", "공급가액", "부가세", "납품일/비고"],
-      ...st.rows.map((r, idx) => {
-        const supply = Number(r.amount) || 0;
-        const vat = Math.round(supply * 0.1);
-        const spec = [r.line, r.process, r.eqp].filter(Boolean).join(" / ");
-        return [
-          idx + 1,
-          r.id,
-          spec,
-          r.item,
+      ["거 래 일 자", "", "거래명세서", "", "", "", "", "", "", "", ""],
+      [st.issueDate, "", "", "", "", "", "", "", "", "", ""],
+      ["공\n급\n자", "상호", s.company, "", "", "공\n급\n받\n는\n자", "상호", rec.company, "", "", ""],
+      ["", "사업자\n등록번호", s.bizNo, "", "", "", "사업자\n등록번호", rec.bizNo, "", "", ""],
+      ["", "대표자", s.ceo, "", "", "", "대표자", rec.ceo, "", "", ""],
+      ["", "주소", s.address, "", "", "", "주소", rec.address, "", "", ""],
+      ["", "업태", s.bizType, "", "", "", "업태", rec.bizType, "", "", ""],
+      ["", "종목", s.bizItem, "", "", "", "종목", rec.bizItem, "", "", ""],
+      ["", "", "", "", "", "", "", "", "", "", ""],
+      ["합계금액(VAT 별도)", "", "", "", st.supplyAmount, "", "", "", "", "", ""],
+      ["", "", "", "", "", "", "", "", "", "", ""],
+      ["NO", "품목", "", "", "수량", "단가", "금액", "AS번호", "", "", "담당자"],
+    ];
+
+    const merges = [
+      { s: { r: 0, c: 2 }, e: { r: 1, c: 8 } },
+      { s: { r: 2, c: 0 }, e: { r: 7, c: 0 } },
+      { s: { r: 2, c: 5 }, e: { r: 7, c: 5 } },
+      { s: { r: 9, c: 0 }, e: { r: 9, c: 3 } },
+      { s: { r: 9, c: 4 }, e: { r: 9, c: 10 } },
+      { s: { r: 11, c: 1 }, e: { r: 11, c: 3 } },
+      { s: { r: 11, c: 7 }, e: { r: 11, c: 9 } },
+    ];
+    for (let rr = 2; rr <= 7; rr++) {
+      merges.push({ s: { r: rr, c: 2 }, e: { r: rr, c: 4 } });
+      merges.push({ s: { r: rr, c: 7 }, e: { r: rr, c: 10 } });
+    }
+
+    const rowHeights = [
+      { hpt: 22 }, { hpt: 20 },
+      { hpt: 24 }, { hpt: 28 }, { hpt: 24 }, { hpt: 26 }, { hpt: 24 }, { hpt: 24 },
+      { hpt: 8 }, { hpt: 26 }, { hpt: 8 }, { hpt: 22 },
+    ];
+
+    for (let i = 0; i < rowCount; i++) {
+      const excelRow = 12 + i;
+      const r = st.rows[i];
+      if (r) {
+        aoa.push([
+          i + 1,
+          r.item, "", "",
           Number(r.qty) || 0,
           r.price === "" || r.price == null ? "" : Number(r.price),
-          supply,
-          vat,
-          [r.doneDate, r.note].filter(Boolean).join(" · "),
-        ];
-      }),
-      ["합계", "", "", "", st.totalQty, "", st.supplyAmount, st.vatAmount, `총 ${st.totalAmount.toLocaleString("ko-KR")}원`],
-    ];
+          r.amount === "" || r.amount == null ? "" : Number(r.amount),
+          r.id, "", "",
+          r.owner || "",
+        ]);
+        const lineEstimate = Math.max(1, String(r.item || "").split(/\r?\n/).length, Math.ceil(String(r.item || "").length / 26));
+        rowHeights.push({ hpt: Math.max(22, lineEstimate * 17) });
+      } else {
+        aoa.push([i + 1, "", "", "", "", "", "", "", "", "", ""]);
+        rowHeights.push({ hpt: 21 });
+      }
+      merges.push({ s: { r: excelRow, c: 1 }, e: { r: excelRow, c: 3 } });
+      merges.push({ s: { r: excelRow, c: 7 }, e: { r: excelRow, c: 9 } });
+    }
+
+    const blankRow = 12 + rowCount;
+    aoa.push(["", "", "", "", "", "", "", "", "", "", ""]);
+    rowHeights.push({ hpt: 10 });
+
+    const signRow = blankRow + 1;
+    aoa.push(["인 수 자", "", "(인)", "", "", "납 품 자", "", "(인)", "", "", ""]);
+    rowHeights.push({ hpt: 26 });
+    merges.push({ s: { r: signRow, c: 0 }, e: { r: signRow, c: 1 } });
+    merges.push({ s: { r: signRow, c: 2 }, e: { r: signRow, c: 4 } });
+    merges.push({ s: { r: signRow, c: 5 }, e: { r: signRow, c: 6 } });
+    merges.push({ s: { r: signRow, c: 7 }, e: { r: signRow, c: 10 } });
+
     const ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws["!merges"] = merges;
+    ws["!rows"] = rowHeights;
     ws["!cols"] = [
-      { wch: 6 }, { wch: 15 }, { wch: 22 }, { wch: 36 },
-      { wch: 8 }, { wch: 13 }, { wch: 14 }, { wch: 12 }, { wch: 22 },
+      { wch: 6 }, { wch: 13 }, { wch: 16 }, { wch: 12 },
+      { wch: 8 }, { wch: 11 }, { wch: 13 },
+      { wch: 11 }, { wch: 8 }, { wch: 6 }, { wch: 11 },
     ];
+    if (ws["E10"]) ws["E10"].z = "#,##0";
+    for (let i = 0; i < st.rows.length; i++) {
+      const rIdx = 13 + i;
+      if (ws["F" + rIdx] && typeof ws["F" + rIdx].v === "number") ws["F" + rIdx].z = "#,##0";
+      if (ws["G" + rIdx] && typeof ws["G" + rIdx].v === "number") ws["G" + rIdx].z = "#,##0";
+    }
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "거래명세서");
-    const safeName = `YHT_거래명세서_${st.issueDate}_${st.ledgerLabel}.xlsx`;
+    const safeName = `거래명세서_${st.issueDate}_${st.ledgerLabel}.xlsx`;
     XLSX.writeFile(wb, safeName);
     showToast(`거래명세서 엑셀을 저장했습니다 (${safeName})`);
   } catch (e) {
@@ -2360,7 +2446,7 @@ document.getElementById("closeStatementBtn").onclick = closeStatementModal;
 document.getElementById("saveSupplierBtn").onclick = saveStatementSupplier;
 document.getElementById("printStatementBtn").onclick = printStatement;
 document.getElementById("downloadStatementXlsxBtn").onclick = downloadStatementXlsx;
-["st_issueDate","st_recipient","st_manager","st_memo","sup_company","sup_bizNo","sup_ceo","sup_address","sup_bizType","sup_bizItem","sup_phone","sup_bank"].forEach(id => {
+["st_issueDate","sup_company","sup_bizNo","sup_ceo","sup_address","sup_bizType","sup_bizItem","rec_company","rec_bizNo","rec_ceo","rec_address","rec_bizType","rec_bizItem"].forEach(id => {
   document.getElementById(id).addEventListener("input", renderStatementSheet);
 });
 

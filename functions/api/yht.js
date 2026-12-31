@@ -4,14 +4,21 @@ const VALID_KEYS = new Set(["mt", "gas"]);
 const VALID_STATUSES = new Set(["대기", "진행중", "완료"]);
 
 const DEFAULT_SUPPLIER = {
-  company: "예스히팅테크닉스",
-  bizNo: "",
-  ceo: "",
-  address: "",
-  bizType: "",
-  bizItem: "",
-  phone: "",
-  bank: "",
+  company: "케이에스티주식회사",
+  bizNo: "125-81-90741",
+  ceo: "류 주 환",
+  address: "경기도 평택시 진위면 동천1길 28",
+  bizType: "제조업",
+  bizItem: "반도체 실험실용장비",
+};
+
+const DEFAULT_RECIPIENT = {
+  company: "㈜예스히팅테크닉스",
+  bizNo: "125-81-85705",
+  ceo: "장 동 복, 김 도 하",
+  address: "경기도 평택시 진위면 마산12로 27",
+  bizType: "제조업",
+  bizItem: "반도체부품,자동화기계",
 };
 
 function jsonResponse(payload, status = 200) {
@@ -213,15 +220,21 @@ function buildPriceLookup(priceItems) {
   };
 }
 
-async function fetchStatementSupplier(db) {
+async function fetchStatementParties(db) {
   const row = await db
-    .prepare("SELECT value FROM app_settings WHERE key = 'statement_supplier'")
+    .prepare("SELECT value FROM app_settings WHERE key = 'statement_parties'")
     .first();
-  if (!row || !row.value) return { ...DEFAULT_SUPPLIER };
+  if (!row || !row.value) {
+    return { supplier: { ...DEFAULT_SUPPLIER }, recipient: { ...DEFAULT_RECIPIENT } };
+  }
   try {
-    return { ...DEFAULT_SUPPLIER, ...JSON.parse(row.value) };
+    const parsed = JSON.parse(row.value);
+    return {
+      supplier: { ...DEFAULT_SUPPLIER, ...(parsed.supplier || {}) },
+      recipient: { ...DEFAULT_RECIPIENT, ...(parsed.recipient || {}) },
+    };
   } catch (_) {
-    return { ...DEFAULT_SUPPLIER };
+    return { supplier: { ...DEFAULT_SUPPLIER }, recipient: { ...DEFAULT_RECIPIENT } };
   }
 }
 
@@ -695,12 +708,8 @@ export async function handleYhtAction(action, args, env) {
         rows.push(serialized);
       }
 
-      const supplier = await fetchStatementSupplier(db);
+      const parties = await fetchStatementParties(db);
       const supplyAmount = rows.reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
-      const vatAmount = Math.round(supplyAmount * 0.1);
-      const totalAmount = supplyAmount + vatAmount;
-      const vuds = [...new Set(rows.map((r) => r.vud).filter(Boolean))];
-      const owners = [...new Set(rows.map((r) => r.owner).filter(Boolean))];
       const stamp = new Date().toISOString().replace(/[-:TZ.]/g, "").slice(8, 14);
 
       return {
@@ -708,41 +717,39 @@ export async function handleYhtAction(action, args, env) {
         issueDate: todayStr,
         ledgerKey: key,
         ledgerLabel: key === "mt" ? "유지보수" : "국소배기",
-        supplier,
-        recipient: {
-          name: vuds.length === 1 ? vuds[0] : vuds.join(", "),
-          manager: owners.join(", "),
-        },
+        supplier: parties.supplier,
+        recipient: parties.recipient,
         rows,
         supplyAmount,
-        vatAmount,
-        totalAmount,
+        totalAmount: supplyAmount,
       };
     }
 
     case "getStatementSettings": {
       const [pw] = safeArgs;
       await requireAdmin(pw, env);
-      return await fetchStatementSupplier(db);
+      return await fetchStatementParties(db);
     }
 
     case "saveStatementSettings": {
-      const [supplier, pw] = safeArgs;
+      const [payload, pw] = safeArgs;
       await requireAdmin(pw, env);
+      const cleanParty = (src, fallback) => ({
+        company: String(src?.company ?? fallback.company).trim() || fallback.company,
+        bizNo: String(src?.bizNo ?? fallback.bizNo).trim(),
+        ceo: String(src?.ceo ?? fallback.ceo).trim(),
+        address: String(src?.address ?? fallback.address).trim(),
+        bizType: String(src?.bizType ?? fallback.bizType).trim(),
+        bizItem: String(src?.bizItem ?? fallback.bizItem).trim(),
+      });
       const clean = {
-        company: String(supplier?.company ?? DEFAULT_SUPPLIER.company).trim() || DEFAULT_SUPPLIER.company,
-        bizNo: String(supplier?.bizNo ?? "").trim(),
-        ceo: String(supplier?.ceo ?? "").trim(),
-        address: String(supplier?.address ?? "").trim(),
-        bizType: String(supplier?.bizType ?? "").trim(),
-        bizItem: String(supplier?.bizItem ?? "").trim(),
-        phone: String(supplier?.phone ?? "").trim(),
-        bank: String(supplier?.bank ?? "").trim(),
+        supplier: cleanParty(payload?.supplier || payload, DEFAULT_SUPPLIER),
+        recipient: cleanParty(payload?.recipient, DEFAULT_RECIPIENT),
       };
       await db
         .prepare(
           `INSERT INTO app_settings (key, value, updated_at)
-           VALUES ('statement_supplier', ?, datetime('now'))
+           VALUES ('statement_parties', ?, datetime('now'))
            ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = datetime('now')`
         )
         .bind(JSON.stringify(clean))
