@@ -1,4 +1,4 @@
-const CACHE_NAME = 'yht-pwa-shell-v40-bilateral-quantity-groups';
+const CACHE_NAME = 'yht-pwa-shell-v41-multiline-paste-preview';
 const APP_FILES = ['/', '/index.html', '/manifest.json', '/icons/icon-192.png', '/icons/icon-512.png'];
 
 self.addEventListener('install', event => {

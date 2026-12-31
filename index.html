@@ -304,6 +304,28 @@
 .layout-main .orders-table.has-delivery-date .layout-item{line-height:1.35;text-align:left}
 .delivery-date{font-variant-numeric:tabular-nums}
 .order-mobile-delivery{font-size:12px;color:var(--steel);font-weight:700;margin-bottom:4px}
+.paste-modal-box{max-width:780px}
+.paste-preview{margin-top:10px;border:1px solid var(--line);border-radius:8px;background:#FAFAF7;padding:10px 12px;font-size:12px}
+.paste-preview:empty{display:none}
+.paste-preview-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.paste-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.paste-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700}
+.paste-badge.ok{background:var(--ok-soft);color:var(--ok)}
+.paste-badge.err{background:var(--danger-soft);color:var(--danger)}
+.paste-badge.info{background:var(--steel-soft);color:var(--steel)}
+.paste-badge.warn{background:var(--wait-soft);color:var(--wait)}
+.paste-errors{margin:0 0 8px;padding:7px 10px;border-radius:6px;background:var(--danger-soft);color:var(--danger);font-size:11.5px;line-height:1.5;list-style:none}
+.paste-errors li+li{margin-top:4px;padding-top:4px;border-top:1px solid rgba(184,61,104,.18)}
+.paste-error-raw{color:var(--sub);font-family:Consolas,monospace;font-size:11px;display:block;overflow-wrap:anywhere}
+.paste-preview-wrap{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.paste-preview-table{width:100%;border-collapse:collapse;font-size:11.5px}
+.paste-preview-table th,.paste-preview-table td{padding:5px 7px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.paste-preview-table thead th{position:sticky;top:0;background:#FAFAF7;color:var(--sub);font-weight:700;white-space:nowrap}
+.paste-preview-table td.num,.paste-preview-table th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.paste-preview-table td.nowrap{white-space:nowrap}
+.paste-preview-item{word-break:keep-all;overflow-wrap:anywhere;min-width:130px}
+.paste-preview-meta{color:var(--sub);font-size:11px;margin-top:2px;overflow-wrap:anywhere}
+.paste-preview-more{padding:6px 8px;text-align:center;color:var(--sub);font-size:11px;background:#FAFAF7}
 </style>
 </head>
 <body>
@@ -404,15 +426,16 @@
 </dialog>
 
 <div class="modal-overlay" id="pasteModal">
-  <div class="modal-box">
+  <div class="modal-box paste-modal-box">
     <div class="modal-title">📋 붙여넣기로 등록</div>
     <div style="font-size:11.5px;color:var(--sub);margin-bottom:10px">
-      엑셀에서 한 줄을 그대로 복사(Ctrl+C)해서 붙여넣으세요(Ctrl+V). 여러 줄(여러 건)도 한 번에 가능해요.<br>
+      엑셀에서 한 줄을 그대로 복사(Ctrl+C)해서 붙여넣으세요(Ctrl+V). 여러 줄(여러 건)과 셀 안 줄바꿈도 함께 인식해요.<br>
       헤더 없이 붙여넣으면 다음 순서로 인식해요: <b>관리번호, VUD, 라인, 공정, 설비호기, 제품S/N, 품목, 수량, 담당자, 수주일</b><br>
       (예: <code>4545560821&nbsp;&nbsp;메모리&nbsp;&nbsp;V1L&nbsp;&nbsp;METAL&nbsp;&nbsp;&nbsp;&nbsp;적외선리모콘 발신부 SET 투입_신형&nbsp;&nbsp;4&nbsp;&nbsp;박성혜&nbsp;&nbsp;2026-09-10</code>)<br>
       헤더 줄(의뢰번호, VUD, 품목 등)을 포함하면 헤더 이름으로 자동 매칭해요. 단가는 Google Sheets의 '단가표'에서 품목명으로 찾아 입력하며, 미등록 품목의 단가와 금액은 빈칸으로 둡니다.
     </div>
-    <textarea id="pasteArea" placeholder="여기에 Ctrl+V" style="width:100%;min-height:160px;font-family:Consolas,monospace;font-size:12px;padding:8px;border:1px solid var(--line);border-radius:6px;box-sizing:border-box"></textarea>
+    <textarea id="pasteArea" placeholder="여기에 Ctrl+V" style="width:100%;min-height:150px;font-family:Consolas,monospace;font-size:12px;padding:8px;border:1px solid var(--line);border-radius:6px;box-sizing:border-box"></textarea>
+    <div id="pastePreview" class="paste-preview" aria-live="polite"></div>
     <div class="modal-actions">
       <button class="btn-secondary" id="cancelPasteBtn">취소</button>
       <button class="btn-secondary" id="convertPasteBtn">한 건을 입력칸으로 변환</button>
@@ -1429,64 +1452,300 @@ function looksLikeHeaderRow_(cells) {
   return cells.filter(c => HEADER_KEYWORDS.some(k => c.includes(k))).length >= 2;
 }
 
-function parsePasteText(text) {
-  const lines = text.split(/\r?\n/).map(l => l.replace(/\r/g,"")).filter(l => l.trim() !== "");
-  if (!lines.length) return [];
-  const splitCells = (line) => {
-    const cells = line.includes("\t") ? line.split("\t") :
-      (line.trim().startsWith("|") && line.trim().endsWith("|") ? line.trim().slice(1, -1).split("|") : [line]);
-    return cells.map(s => s.replace(/&nbsp;|\u00a0/g, " ").replace(/\\_/g, "_").trim());
-  };
-  const normalizeHeader = (s) => s.replace(/\*|\s|\(|\)|\[|\]|\//g, "").toLowerCase();
-  const firstCells = splitCells(lines[0]);
+function cleanPasteCell_(value) {
+  return String(value ?? "")
+    .replace(/&nbsp;|\u00a0/g, " ")
+    .replace(/<br\s*\/?>/gi, " ")
+    .replace(/\\_/g, "_")
+    .replace(/\r\n|\r|\n/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
 
-  let fieldNames, dataLines;
-  if (looksLikeHeaderRow_(firstCells)) {
-    const headerMap = {
-      "관리번호":"id","의뢰번호":"id","AS번호":"id","PO번호":"id",
-      "VUD":"vud","거래처":"vud",
-      "라인":"line","공정":"process",
-      "설비호기":"eqp","설비":"eqp",
-      "제품S/N":"sn","제품 S/N":"sn","S/N":"sn",
-      "품목":"item","조치내용":"item","조치 내용":"item",
-      "수량":"qty",
-      "담당자":"owner","현장담당자":"owner","의뢰 담당자":"owner","의뢰담당자":"owner",
-      "단가":"price",
-      "수주일":"orderDate","자재발주":"orderDate","자재발주일":"orderDate",
-      "납품예정일":"dueDate","납품예정":"dueDate",
-      "비고":"note",
-    };
-    const normalizedMap = Object.fromEntries(Object.entries(headerMap).map(([name, field]) => [normalizeHeader(name), field]));
-    normalizedMap["현장담당자이름"] = "owner";
-    normalizedMap["납품완료일"] = "doneDate";
-    normalizedMap["납품일"] = "doneDate";
-    fieldNames = firstCells.map(c => normalizedMap[normalizeHeader(c)] || null);
-    dataLines = lines.slice(1);
-  } else {
-    fieldNames = DEFAULT_PASTE_ORDER;
-    dataLines = lines;
+function splitPasteRecords_(text) {
+  const raw = String(text ?? "");
+  if (!raw.trim()) return { mode: "empty", records: [], hasUnclosedQuote: false };
+
+  const hasTab = raw.includes("\t");
+  const rawLines = raw.split(/\r\n|\r|\n/);
+  const firstNonEmpty = rawLines.find(l => l.trim() !== "") || "";
+  const isMarkdown = !hasTab && firstNonEmpty.trim().startsWith("|") && firstNonEmpty.trim().endsWith("|");
+
+  if (isMarkdown) {
+    const records = [];
+    rawLines.forEach((line, idx) => {
+      const trimmed = line.trim();
+      if (!trimmed) return;
+      const cells = (trimmed.startsWith("|") && trimmed.endsWith("|") ? trimmed.slice(1, -1).split("|") : [line])
+        .map(cleanPasteCell_);
+      if (cells.every(c => /^:?-{3,}:?$/.test(c))) return;
+      records.push({ cells, startLine: idx + 1, endLine: idx + 1, mergedLines: false });
+    });
+    return { mode: "markdown", records, hasUnclosedQuote: false };
   }
 
-  const results = [];
-  dataLines.forEach((line) => {
-    const cells = splitCells(line);
-    if (cells.every(c => /^:?-{3,}:?$/.test(c))) return; // Markdown 표 구분선
-    const obj = { id:"", vud:"", line:"", process:"", eqp:"", sn:"", item:"", qty:0, price:"", owner:"", orderDate:"", dueDate:"", doneDate:"", note:"" };
-    fieldNames.forEach((f, i) => {
-      if (!f) return;
-      const v = cells[i] !== undefined ? cells[i].trim() : "";
-      if (v === "") return;
-      obj[f] = f === "qty" ? Number(v.replace(/,/g, "")) || 0 : v;
-    });
-    if (!obj.orderDate) obj.orderDate = TODAY;
-    if (obj.id && obj.item && obj.qty) results.push(obj);
+  const records = [];
+  let row = [];
+  let cell = "";
+  let inQuotes = false;
+  let cellHasContent = false;
+  let lineNo = 1;
+  let rowStartLine = 1;
+
+  const pushRow = (endLine) => {
+    row.push(cell);
+    if (row.some(c => c.trim() !== "")) {
+      records.push({
+        cells: row.map(cleanPasteCell_),
+        startLine: rowStartLine,
+        endLine,
+        mergedLines: false,
+      });
+    }
+    row = [];
+    cell = "";
+    cellHasContent = false;
+  };
+
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (raw[i + 1] === '"') {
+          cell += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else if (ch === "\r") {
+        cell += "\n";
+        if (raw[i + 1] === "\n") i++;
+        lineNo++;
+      } else if (ch === "\n") {
+        cell += "\n";
+        lineNo++;
+      } else {
+        cell += ch;
+      }
+    } else {
+      if (ch === '"' && !cellHasContent) {
+        inQuotes = true;
+        cellHasContent = true;
+      } else if (ch === "\t") {
+        row.push(cell);
+        cell = "";
+        cellHasContent = false;
+      } else if (ch === "\r" || ch === "\n") {
+        const endLine = lineNo;
+        if (ch === "\r" && raw[i + 1] === "\n") i++;
+        pushRow(endLine);
+        lineNo++;
+        rowStartLine = lineNo;
+      } else {
+        cell += ch;
+        cellHasContent = true;
+      }
+    }
+  }
+
+  if (row.length > 0 || cell !== "") {
+    pushRow(lineNo);
+  }
+
+  return { mode: "tsv", records, hasUnclosedQuote: inQuotes };
+}
+
+function buildPasteFieldMap_(headerCells) {
+  const normalizeHeader = (s) => String(s || "").replace(/\*|\s|\(|\)|\[|\]|\//g, "").toLowerCase();
+  const headerMap = {
+    "관리번호":"id","의뢰번호":"id","AS번호":"id","PO번호":"id",
+    "VUD":"vud","거래처":"vud",
+    "라인":"line","공정":"process",
+    "설비호기":"eqp","설비":"eqp",
+    "제품S/N":"sn","제품 S/N":"sn","S/N":"sn",
+    "품목":"item","품목명":"item","조치내용":"item","조치 내용":"item",
+    "수량":"qty",
+    "담당자":"owner","현장담당자":"owner","의뢰 담당자":"owner","의뢰담당자":"owner",
+    "단가":"price",
+    "수주일":"orderDate","자재발주":"orderDate","자재발주일":"orderDate",
+    "납품예정일":"dueDate","납품예정":"dueDate",
+    "비고":"note",
+  };
+  const normalizedMap = Object.fromEntries(Object.entries(headerMap).map(([name, field]) => [normalizeHeader(name), field]));
+  normalizedMap["현장담당자이름"] = "owner";
+  normalizedMap["납품완료일"] = "doneDate";
+  normalizedMap["납품일"] = "doneDate";
+  return headerCells.map(c => normalizedMap[normalizeHeader(c)] || null);
+}
+
+function buildPasteRowObject_(cells, fieldNames) {
+  const obj = { id:"", vud:"", line:"", process:"", eqp:"", sn:"", item:"", qty:0, price:"", owner:"", orderDate:"", dueDate:"", doneDate:"", note:"" };
+  let rawQty = "";
+  let hasOrderDate = false;
+  fieldNames.forEach((f, i) => {
+    if (!f) return;
+    const v = cells[i] !== undefined ? String(cells[i]).trim() : "";
+    if (v === "") return;
+    if (f === "qty") {
+      rawQty = v;
+      const n = Number(v.replace(/,/g, ""));
+      obj.qty = Number.isFinite(n) && n > 0 ? n : 0;
+    } else {
+      if (f === "orderDate") hasOrderDate = true;
+      obj[f] = v;
+    }
   });
-  return results;
+  if (!obj.orderDate) obj.orderDate = TODAY;
+  const missing = [];
+  if (!obj.id) missing.push("관리번호");
+  if (!obj.item) missing.push("품목");
+  if (!obj.qty) missing.push(rawQty ? `수량('${rawQty}')` : "수량");
+  return { obj, ok: missing.length === 0, missing, orderDateDefaulted: !hasOrderDate };
+}
+
+function mergeUnquotedBrokenRecords_(records, fieldNames, expectedCols, hasHeader) {
+  if (!expectedCols || records.length < 2) return records;
+  const out = [];
+  for (let i = 0; i < records.length; i++) {
+    const cur = records[i];
+    const curEval = buildPasteRowObject_(cur.cells, fieldNames);
+    if (!curEval.ok && cur.cells.length < expectedCols && i + 1 < records.length) {
+      let mergedCells = cur.cells.slice();
+      let endLine = cur.endLine;
+      let j = i + 1;
+      let matched = false;
+      while (j < records.length) {
+        const next = records[j];
+        if (buildPasteRowObject_(next.cells, fieldNames).ok) break;
+        const combinedLen = mergedCells.length + next.cells.length - 1;
+        if (combinedLen > expectedCols) break;
+        const lastIdx = mergedCells.length - 1;
+        mergedCells[lastIdx] = cleanPasteCell_([mergedCells[lastIdx], next.cells[0]].filter(Boolean).join(" "));
+        for (let k = 1; k < next.cells.length; k++) mergedCells.push(next.cells[k]);
+        endLine = next.endLine;
+        const reached = hasHeader ? mergedCells.length === expectedCols : (mergedCells.length >= 8 && mergedCells.length <= expectedCols);
+        if (reached && buildPasteRowObject_(mergedCells, fieldNames).ok) {
+          matched = true;
+          break;
+        }
+        if (mergedCells.length >= expectedCols) break;
+        j++;
+      }
+      if (matched) {
+        out.push({ cells: mergedCells, startLine: cur.startLine, endLine, mergedLines: true });
+        i = j;
+        continue;
+      }
+    }
+    out.push(cur);
+  }
+  return out;
+}
+
+function analyzePasteText(text) {
+  const split = splitPasteRecords_(text);
+  if (!split.records.length) {
+    return { mode: split.mode, hasHeader: false, headerLineNo: null, fieldNames: DEFAULT_PASTE_ORDER, hasUnclosedQuote: split.hasUnclosedQuote, totalRecords: 0, rows: [], items: [], errors: [] };
+  }
+
+  const first = split.records[0];
+  const hasHeader = looksLikeHeaderRow_(first.cells);
+  const fieldNames = hasHeader ? buildPasteFieldMap_(first.cells) : DEFAULT_PASTE_ORDER;
+  const expectedCols = hasHeader ? first.cells.length : DEFAULT_PASTE_ORDER.length;
+  let dataRecords = hasHeader ? split.records.slice(1) : split.records;
+
+  if (split.mode === "tsv") {
+    dataRecords = mergeUnquotedBrokenRecords_(dataRecords, fieldNames, expectedCols, hasHeader);
+  }
+
+  const items = dataRecords.map((rec, idx) => {
+    const evaluated = buildPasteRowObject_(rec.cells, fieldNames);
+    const lineLabel = rec.startLine === rec.endLine ? `${rec.startLine}행` : `${rec.startLine}~${rec.endLine}행`;
+    const rawPreview = rec.cells.map(c => c || "(빈칸)").join(" | ");
+    return {
+      index: idx + 1,
+      startLine: rec.startLine,
+      endLine: rec.endLine,
+      lineLabel,
+      mergedLines: rec.mergedLines,
+      cells: rec.cells,
+      rawPreview: rawPreview.length > 120 ? rawPreview.slice(0, 120) + "…" : rawPreview,
+      ...evaluated,
+    };
+  });
+
+  const rows = items.filter(x => x.ok).map(x => x.obj);
+  const errors = items.filter(x => !x.ok);
+  return {
+    mode: split.mode,
+    hasHeader,
+    headerLineNo: hasHeader ? first.startLine : null,
+    fieldNames,
+    hasUnclosedQuote: split.hasUnclosedQuote,
+    totalRecords: items.length,
+    rows,
+    items,
+    errors,
+  };
+}
+
+function parsePasteText(text) {
+  return analyzePasteText(text).rows;
+}
+
+function renderPastePreview() {
+  const box = document.getElementById("pastePreview");
+  if (!box) return;
+  const text = document.getElementById("pasteArea").value;
+  if (!text.trim()) {
+    box.innerHTML = "";
+    return;
+  }
+  const analysis = analyzePasteText(text);
+  const badges = [];
+  if (analysis.rows.length) badges.push(`<span class="paste-badge ok">인식 ${analysis.rows.length}건</span>`);
+  else badges.push(`<span class="paste-badge err">인식 0건</span>`);
+  if (analysis.errors.length) badges.push(`<span class="paste-badge err">오류 ${analysis.errors.length}행</span>`);
+  badges.push(`<span class="paste-badge info">${analysis.hasHeader ? "헤더 자동 매칭" : "기본 10열 순서"}${analysis.mode === "markdown" ? " · 표 형식" : ""}</span>`);
+  if (analysis.hasUnclosedQuote) badges.push(`<span class="paste-badge warn">닫히지 않은 따옴표(&quot;) 확인</span>`);
+  if (analysis.items.some(x => x.mergedLines)) badges.push(`<span class="paste-badge warn">줄바꿈 행 자동 병합</span>`);
+
+  const errHtml = analysis.errors.length
+    ? `<ul class="paste-errors">${analysis.errors.slice(0, 10).map(err =>
+        `<li><b>${esc(err.lineLabel)}</b> (데이터 ${err.index}번째) · ${esc(err.missing.join(", "))} 확인 필요<span class="paste-error-raw">${esc(err.rawPreview)}</span></li>`
+      ).join("")}${analysis.errors.length > 10 ? `<li>외 오류 ${analysis.errors.length - 10}행 더 있음</li>` : ""}</ul>`
+    : (analysis.hasHeader && analysis.totalRecords === 0
+      ? `<ul class="paste-errors"><li>헤더 줄만 인식되었습니다. 등록할 데이터 행을 함께 붙여넣어 주세요.</li></ul>`
+      : "");
+
+  const validItems = analysis.items.filter(x => x.ok);
+  const maxPreview = 20;
+  const tableHtml = validItems.length
+    ? `<div class="paste-preview-wrap"><table class="paste-preview-table"><thead><tr><th class="num">줄</th><th>관리번호</th><th>설비·S/N</th><th>품목</th><th class="num">수량</th><th>담당자</th><th>수주일</th></tr></thead><tbody>${
+        validItems.slice(0, maxPreview).map(item => {
+          const r = item.obj;
+          const spec = [r.vud, r.line, r.process, r.eqp].filter(Boolean).join(" · ");
+          const snText = r.sn ? `S/N ${r.sn}` : "S/N -";
+          return `<tr>`
+            + `<td class="num">${esc(item.lineLabel)}</td>`
+            + `<td class="nowrap"><b>${esc(r.id)}</b></td>`
+            + `<td>${esc(spec || "-")}<div class="paste-preview-meta">${esc(snText)}</div></td>`
+            + `<td class="paste-preview-item">${esc(r.item)}</td>`
+            + `<td class="num"><b>${Number(r.qty).toLocaleString("ko-KR")}</b></td>`
+            + `<td class="nowrap">${esc(r.owner || "-")}</td>`
+            + `<td class="nowrap">${esc(r.orderDate)}${item.orderDateDefaulted ? '<div class="paste-preview-meta">오늘 기본값</div>' : ""}</td>`
+            + `</tr>`;
+        }).join("")
+      }</tbody></table>${validItems.length > maxPreview ? `<div class="paste-preview-more">상위 ${maxPreview}건 미리보기 중 (총 ${validItems.length}건 인식)</div>` : ""}</div>`
+    : "";
+
+  box.innerHTML = `<div class="paste-preview-head"><div class="paste-badges">${badges.join("")}</div></div>${errHtml}${tableHtml}`;
 }
 
 function openPasteModal(key, fromAdd = false) {
   if(!IS_OWNER)return;
   document.getElementById("pasteArea").value = "";
+  renderPastePreview();
   document.getElementById("pasteModal").dataset.key = key;
   document.getElementById("pasteModal").dataset.fromAdd = fromAdd ? "1" : "0";
   document.getElementById("pasteModal").classList.add("open");
@@ -1498,8 +1757,19 @@ function closePasteModal(returnToAdd = false) {
   if (returnToAdd && modal.dataset.fromAdd === "1") document.getElementById("addModal").classList.add("open");
 }
 function convertPasteToForm() {
-  const rows = parsePasteText(document.getElementById("pasteArea").value);
-  if (rows.length !== 1) return showToast("입력칸으로 변환하려면 발주서 한 건만 붙여넣어 주세요");
+  const analysis = analyzePasteText(document.getElementById("pasteArea").value);
+  const rows = analysis.rows;
+  if (rows.length !== 1) {
+    if (rows.length === 0 && analysis.errors.length) {
+      const firstErr = analysis.errors[0];
+      return showToast(`인식된 건이 없어요 (${firstErr.lineLabel}: ${firstErr.missing.join("/")} 확인)`);
+    }
+    return showToast("입력칸으로 변환하려면 발주서 한 건만 붙여넣어 주세요");
+  }
+  if (analysis.errors.length) {
+    const firstErr = analysis.errors[0];
+    if (!confirm(`오류 ${analysis.errors.length}행(${firstErr.lineLabel}: ${firstErr.missing.join("/")})이 함께 있습니다. 인식된 1건만 입력칸으로 변환할까요?`)) return;
+  }
   const key = document.getElementById("pasteModal").dataset.key;
   closePasteModal();
   openAddModal(key);
@@ -1511,7 +1781,9 @@ function convertPasteToForm() {
   fetchPriceItems().then(items => {
     if (!document.getElementById("addModal").classList.contains("open")) return;
     const normalize = value => String(value || "").normalize("NFC").replace(/\\_/g, "_").replace(/\s+/g, " ").trim();
-    const match = items.find(x => normalize(x.item) === normalize(row.item));
+    const rowAlias = settlementItemAlias(row.item);
+    const match = items.find(x => normalize(x.item) === normalize(row.item))
+      || (rowAlias ? items.find(x => settlementItemAlias(x.item) === rowAlias) : null);
     if (match) {
       document.getElementById("f_price").value = match.price;
       document.getElementById("f_itemSelect").value = match.item;
@@ -1523,8 +1795,21 @@ function convertPasteToForm() {
 function submitPasteModal() {
   const key = document.getElementById("pasteModal").dataset.key;
   const text = document.getElementById("pasteArea").value;
-  const rows = parsePasteText(text);
-  if (!rows.length) { showToast("붙여넣은 내용에서 유효한 건을 찾지 못했어요 (관리번호/품목/수량 확인)"); return; }
+  const analysis = analyzePasteText(text);
+  const rows = analysis.rows;
+  if (!rows.length) {
+    if (analysis.errors.length) {
+      const firstErr = analysis.errors[0];
+      showToast(`유효한 건을 찾지 못했어요 (${firstErr.lineLabel}: ${firstErr.missing.join("/")} 확인)`);
+    } else {
+      showToast("붙여넣은 내용에서 유효한 건을 찾지 못했어요 (관리번호/품목/수량 확인)");
+    }
+    return;
+  }
+  if (analysis.errors.length) {
+    const firstErr = analysis.errors[0];
+    if (!confirm(`오류 ${analysis.errors.length}행(${firstErr.lineLabel}: ${firstErr.missing.join("/")})은 제외하고 유효한 ${rows.length}건만 등록할까요?`)) return;
+  }
   google.script.run.withSuccessHandler((updated) => {
     DATA[key] = updated;
     closePasteModal();
@@ -1710,6 +1995,7 @@ document.getElementById("pasteFromAddBtn").onclick = () => {
   closeAddModal();
   openPasteModal(key, true);
 };
+document.getElementById("pasteArea").addEventListener("input", renderPastePreview);
 document.getElementById("cancelPasteBtn").onclick = () => closePasteModal(true);
 document.getElementById("convertPasteBtn").onclick = convertPasteToForm;
 document.getElementById("submitPasteBtn").onclick = submitPasteModal;
